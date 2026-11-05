@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>太空数学闯关 🚀</title>
+    <script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        
+        * {
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 星空背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        @keyframes rocketFly {
+            0% { transform: translateY(100vh) rotate(-45deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(-45deg); opacity: 0; }
+        }
+        
+        @keyframes starPop {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .bounce-animation {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        .star-pop {
+            animation: starPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        /* 星球样式 */
+        .planet {
+            position: relative;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: inset -20px -20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255,255,255,0.2);
+        }
+        
+        .planet:hover:not(.locked) {
+            transform: scale(1.1);
+            box-shadow: inset -20px -20px 40px rgba(0,0,0,0.4), 0 0 50px rgba(255,255,255,0.4);
+        }
+        
+        .planet.locked {
+            filter: grayscale(100%) brightness(0.5);
+            cursor: not-allowed;
+        }
+        
+        .planet.completed {
+            box-shadow: inset -20px -20px 40px rgba(0,0,0,0.4), 0 0 40px rgba(255, 215, 0, 0.6);
+        }
+        
+        /* 按钮样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(245, 87, 108, 0.6);
+        }
+        
+        .btn-option {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: 4px solid white;
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .btn-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.5);
+        }
+        
+        .btn-option.correct {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            animation: bounce 0.5s ease;
+        }
+        
+        .btn-option.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            animation: shake 0.5s ease;
+        }
+        
+        .btn-option:disabled {
+            cursor: not-allowed;
+        }
+        
+        /* 卡片样式 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 50%, #667eea 100%);
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+        
+        .star-rating {
+            font-size: 40px;
+            letter-spacing: 5px;
+        }
+        
+        /* 数字键盘 */
+        .num-key {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .num-key:active {
+            transform: scale(0.95);
+        }
+        
+        /* 火箭 */
+        .rocket {
+            position: fixed;
+            font-size: 60px;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        /* 屏幕切换 */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 成就徽章 */
+        .badge {
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            border-radius: 50%;
+            padding: 10px;
+            font-size: 30px;
+            box-shadow: 0 5px 20px rgba(245, 175, 25, 0.5);
+        }
+        
+        /* 输入框 */
+        .answer-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 4px solid #667eea;
+            border-radius: 20px;
+            padding: 15px 25px;
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            width: 150px;
+            color: #302b63;
+            outline: none;
+        }
+        
+        .answer-input:focus {
+            border-color: #f5576c;
+            box-shadow: 0 0 20px rgba(245, 87, 108, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- 主容器 -->
+    <div class="relative z-10 min-h-screen p-4 md:p-8">
+        
+        <!-- 首页 -->
+        <div id="home-screen" class="screen active flex-col items-center justify-center min-h-[90vh]">
+            <div class="text-center mb-8 float-animation">
+                <div class="text-8xl md:text-9xl mb-4">🚀</div>
+                <h1 class="text-4xl md:text-6xl font-black text-white mb-4" style="text-shadow: 0 4px 20px rgba(102, 126, 234, 0.8);">
+                    太空数学闯关
+                </h1>
+                <p class="text-xl md:text-2xl text-purple-200 font-bold">
+                    和小宇航员一起探索星球，学习数学！
+                </p>
+            </div>
+            
+            <div class="glass-card p-6 md:p-8 w-full max-w-md mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-white font-bold text-lg">👨‍🚀 小宇航员</span>
+                    <span class="text-yellow-300 font-bold text-xl" id="total-score-display">⭐ 0</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-white font-bold">已解锁星球</span>
+                    <span class="text-cyan-300 font-bold text-lg" id="unlocked-planets-display">1 / 7</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-white font-bold">获得星星</span>
+                    <span class="text-yellow-400 font-bold text-lg" id="total-stars-display">⭐ 0 / 21</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-4 w-full max-w-xs">
+                <button onclick="showScreen('planet-screen')" class="btn-primary text-xl">
+                    🎮 开始冒险
+                </button>
+                <button onclick="showScreen('record-screen')" class="btn-secondary">
+                    📊 学习记录
+                </button>
+            </div>
+            
+            <!-- 装饰行星 -->
+            <div class="absolute top-20 left-10 w-16 h-16 md:w-24 md:h-24 rounded-full float-animation" 
+                 style="background: radial-gradient(circle at 30% 30%, #ff6b6b, #ee5a5a); animation-delay: 0s;"></div>
+            <div class="absolute top-40 right-10 w-12 h-12 md:w-20 md:h-20 rounded-full float-animation" 
+                 style="background: radial-gradient(circle at 30% 30%, #4ecdc4, #44a08d); animation-delay: 1s;"></div>
+            <div class="absolute bottom-40 left-20 w-10 h-10 md:w-16 md:h-16 rounded-full float-animation" 
+                 style="background: radial-gradient(circle at 30% 30%, #ffe66d, #f4d03f); animation-delay: 2s;"></div>
+        </div>
+        
+        <!-- 星球选择页面 -->
+        <div id="planet-screen" class="screen flex-col min-h-[90vh]">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="showScreen('home-screen')" class="text-white text-2xl bg-white/20 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white/30 transition">
+                    ←
+                </button>
+                <h2 class="text-2xl md:text-3xl font-bold text-white">🌌 选择星球</h2>
+                <div class="text-yellow-300 font-bold text-xl" id="planet-score">⭐ 0</div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 flex-1 content-start" id="planets-container">
+                <!-- 星球将通过JS动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 游戏页面 -->
+        <div id="game-screen" class="screen flex-col items-center min-h-[90vh]">
+            <!-- 顶部状态栏 -->
+            <div class="w-full max-w-2xl mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <button onclick="exitGame()" class="text-white text-lg bg-white/20 rounded-full px-4 py-2 hover:bg-white/30 transition">
+                        ← 退出
+                    </button>
+                    <div class="text-white font-bold text-xl" id="planet-name">🌙 月球</div>
+                    <div class="text-yellow-300 font-bold text-lg" id="game-score">⭐ 0</div>
+                </div>
+                
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-white font-bold">题目</span>
+                    <div class="flex-1 progress-bar h-4">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="text-white font-bold" id="question-count">1/5</span>
+                </div>
+                
+                <div class="flex justify-center gap-2" id="stars-earned">
+                    <span class="text-3xl opacity-30">⭐</span>
+                    <span class="text-3xl opacity-30">⭐</span>
+                    <span class="text-3xl opacity-30">⭐</span>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="glass-card p-6 md:p-10 w-full max-w-2xl text-center mb-6">
+                <div class="text-6xl md:text-8xl mb-4" id="planet-icon">🌙</div>
+                <div class="text-lg text-purple-200 mb-2" id="question-type">加法练习</div>
+                <div class="text-4xl md:text-6xl font-black text-white mb-6" id="question-text" style="text-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                    3 + 5 = ?
+                </div>
+                
+                <!-- 答案输入区域 -->
+                <div id="answer-area" class="flex flex-col items-center gap-4">
+                    <input type="number" id="answer-input" class="answer-input" placeholder="?" autocomplete="off">
+                </div>
+            </div>
+            
+            <!-- 数字键盘 -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs mb-6" id="numpad">
+                <button class="num-key" onclick="inputNum(1)">1</button>
+                <button class="num-key" onclick="inputNum(2)">2</button>
+                <button class="num-key" onclick="inputNum(3)">3</button>
+                <button class="num-key" onclick="inputNum(4)">4</button>
+                <button class="num-key" onclick="inputNum(5)">5</button>
+                <button class="num-key" onclick="inputNum(6)">6</button>
+                <button class="num-key" onclick="inputNum(7)">7</button>
+                <button class="num-key" onclick="inputNum(8)">8</button>
+                <button class="num-key" onclick="inputNum(9)">9</button>
+                <button class="num-key bg-gradient-to-r from-orange-400 to-red-400" onclick="clearAnswer()">⌫</button>
+                <button class="num-key" onclick="inputNum(0)">0</button>
+                <button class="num-key bg-gradient-to-r from-green-400 to-emerald-500" onclick="submitAnswer()">✓</button>
+            </div>
+            
+            <!-- 提示区域 -->
+            <div id="feedback" class="text-center text-2xl font-bold h-12"></div>
+        </div>
+        
+        <!-- 关卡结算页面 -->
+        <div id="result-screen" class="screen flex-col items-center justify-center min-h-[90vh]">
+            <div class="glass-card p-8 md:p-12 w-full max-w-md text-center">
+                <div class="text-8xl mb-4" id="result-emoji">🎉</div>
+                <h2 class="text-3xl md:text-4xl font-black text-white mb-4" id="result-title">恭喜过关！</h2>
+                
+                <div class="star-rating my-6" id="result-stars">
+                    ⭐⭐⭐
+                </div>
+                
+                <div class="bg-white/10 rounded-2xl p-4 mb-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-white">正确题目</span>
+                        <span class="text-green-300 font-bold" id="result-correct">5/5</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-white">获得积分</span>
+                        <span class="text-yellow-300 font-bold" id="result-points">+100</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-white">用时</span>
+                        <span class="text-cyan-300 font-bold" id="result-time">45秒</span>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-3">
+                    <button onclick="nextLevel()" id="next-level-btn" class="btn-primary w-full">
+                        🚀 下一关
+                    </button>
+                    <button onclick="showScreen('planet-screen')" class="btn-secondary w-full">
+                        🌍 返回星球
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 学习记录页面 -->
+        <div id="record-screen" class="screen flex-col min-h-[90vh]">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="showScreen('home-screen')" class="text-white text-2xl bg-white/20 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white/30 transition">
+                    ←
+                </button>
+                <h2 class="text-2xl md:text-3xl font-bold text-white">📊 学习记录</h2>
+                <button onclick="resetProgress()" class="text-white text-sm bg-red-500/50 rounded-full px-3 py-1 hover:bg-red-500/70 transition">
+                    重置
+                </button>
+            </div>
+            
+            <!-- 总体统计 -->
+            <div class="glass-card p-6 mb-6">
+                <h3 class="text-xl font-bold text-white mb-4">🏆 成就概览</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white/10 rounded-xl p-4 text-center">
+                        <div class="text-3xl mb-1">⭐</div>
+                        <div class="text-2xl font-bold text-yellow-300" id="record-total-stars">0</div>
+                        <div class="text-sm text-white/70">总星星</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-4 text-center">
+                        <div class="text-3xl mb-1">🎯</div>
+                        <div class="text-2xl font-bold text-green-300" id="record-total-score">0</div>
+                        <div class="text-sm text-white/70">总积分</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-4 text-center">
+                        <div class="text-3xl mb-1">✅</div>
+                        <div class="text-2xl font-bold text-cyan-300" id="record-correct-rate">0%</div>
+                        <div class="text-sm text-white/70">正确率</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-4 text-center">
+                        <div class="text-3xl mb-1">🌍</div>
+                        <div class="text-2xl font-bold text-purple-300" id="record-planets">0</div>
+                        <div class="text-sm text-white/70">已解锁</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 星球进度 -->
+            <div class="glass-card p-6 mb-6">
+                <h3 class="text-xl font-bold text-white mb-4">🌍 星球进度</h3>
+                <div class="space-y-3" id="record-planets-list">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 最近练习 -->
+            <div class="glass-card p-6">
+                <h3 class="text-xl font-bold text-white mb-4">📝 最近练习</h3>
+                <div class="space-y-2" id="record-history">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 游戏数据 ====================
+        const PLANETS = [
+            {
+                id: 1,
+                name: '月球',
+                icon: '🌙',
+                color: 'radial-gradient(circle at 30% 30%, #f5f7fa, #c3cfe2)',
+                description: '10以内加减法',
+                type: 'basic',
+                maxNum: 10,
+                questions: 5,
+                pointsPerCorrect: 10
+            },
+            {
+                id: 2,
+                name: '火星',
+                icon: '🔴',
+                color: 'radial-gradient(circle at 30% 30%, #ff6b6b, #c44569)',
+                description: '20以内加减法',
+                type: 'basic',
+                maxNum: 20,
+                questions: 5,
+                pointsPerCorrect: 15
+            },
+            {
+                id: 3,
+                name: '木星',
+                icon: '🟠',
+                color: 'radial-gradient(circle at 30% 30%, #f9ca24, #f0932b)',
+                description: '50以内加减法',
+                type: 'basic',
+                maxNum: 50,
+                questions: 6,
+                pointsPerCorrect: 20
+            },
+            {
+                id: 4,
+                name: '土星',
+                icon: '🪐',
+                color: 'radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e)',
+                description: '100以内加减法',
+                type: 'basic',
+                maxNum: 100,
+                questions: 6,
+                pointsPerCorrect: 25
+            },
+            {
+                id: 5,
+                name: '天王星',
+                icon: '🔵',
+                color: 'radial-gradient(circle at 30% 30%, #74b9ff, #0984e3)',
+                description: '简单逻辑题',
+                type: 'logic',
+                maxNum: 50,
+                questions: 5,
+                pointsPerCorrect: 30
+            },
+            {
+                id: 6,
+                name: '海王星',
+                icon: '💙',
+                color: 'radial-gradient(circle at 30% 30%, #a29bfe, #6c5ce7)',
+                description: '混合挑战',
+                type: 'mixed',
+                maxNum: 100,
+                questions: 8,
+                pointsPerCorrect: 35
+            },
+            {
+                id: 7,
+                name: '银河系',
+                icon: '🌌',
+                color: 'radial-gradient(circle at 30% 30%, #fd79a8, #e84393)',
+                description: '终极挑战',
+                type: 'advanced',
+                maxNum: 100,
+                questions: 10,
+                pointsPerCorrect: 50
+            }
+        ];
+        
+        // ==================== 游戏状态 ====================
+        let gameState = {
+            currentPlanet: null,
+            currentQuestion: 0,
+            questions: [],
+            correctCount: 0,
+            score: 0,
+            startTime: null,
+            answer: ''
+        };
+        
+        // ==================== 存储管理 ====================
+        function getSaveData() {
+            const defaultData = {
+                totalScore: 0,
+                totalStars: 0,
+                totalQuestions: 0,
+                totalCorrect: 0,
+                unlockedPlanets: [1],
+                planetProgress: {},
+                history: []
+            };
+            
+            try {
+                const saved = localStorage.getItem('spaceMathGame');
+                if (saved) {
+                    return { ...defaultData, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('读取存档失败', e);
+            }
+            return defaultData;
+        }
+        
+        function saveData(data) {
+            try {
+                localStorage.setItem('spaceMathGame', JSON.stringify(data));
+            } catch (e) {
+                console.error('保存失败', e);
+            }
+        }
+        
+        function updateHomeStats() {
+            const data = getSaveData();
+            document.getElementById('total-score-display').textContent = `⭐ ${data.totalScore}`;
+            document.getElementById('unlocked-planets-display').textContent = `${data.unlockedPlanets.length} / ${PLANETS.length}`;
+            document.getElementById('total-stars-display').textContent = `⭐ ${data.totalStars} / ${PLANETS.length * 3}`;
+        }
+        
+        // ==================== 星空背景 ====================
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // ==================== 屏幕切换 ====================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'home-screen') {
+                updateHomeStats();
+            } else if (screenId === 'planet-screen') {
+                renderPlanets();
+            } else if (screenId === 'record-screen') {
+                renderRecords();
+            }
+        }
+        
+        // ==================== 星球渲染 ====================
+        function renderPlanets() {
+            const data = getSaveData();
+            const container = document.getElementById('planets-container');
+            container.innerHTML = '';
+            document.getElementById('planet-score').textContent = `⭐ ${data.totalScore}`;
+            
+            PLANETS.forEach((planet, index) => {
+                const isUnlocked = data.unlockedPlanets.includes(planet.id);
+                const progress = data.planetProgress[planet.id] || { stars: 0, completed: false, bestScore: 0 };
+                
+                const planetEl = document.createElement('div');
+                planetEl.className = `planet ${!isUnlocked ? 'locked' : ''} ${progress.completed ? 'completed' : ''} p-4 flex flex-col items-center justify-center aspect-square`;
+                planetEl.style.background = planet.color;
+                planetEl.style.animationDelay = `${index * 0.2}s`;
+                
+                planetEl.innerHTML = `
+                    <div class="text-4xl md:text-5xl mb-2">${isUnlocked ? planet.icon : '🔒'}</div>
+                    <div class="text-center">
+                        <div class="font-bold text-white text-sm md:text-base mb-1" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">${planet.name}</div>
+                        <div class="text-xs text-white/80 mb-2">${planet.description}</div>
+                        ${isUnlocked ? `
+                            <div class="text-yellow-300 text-sm">
+                                ${'⭐'.repeat(progress.stars)}${'☆'.repeat(3 - progress.stars)}
+                            </div>
+                        ` : '<div class="text-white/60 text-xs">未解锁</div>'}
+                    </div>
+                `;
+                
+                if (isUnlocked) {
+                    planetEl.onclick = () => startGame(planet.id);
+                }
+                
+                container.appendChild(planetEl);
+            });
+        }
+        
+        // ==================== 题目生成 ====================
+        function generateQuestion(planet) {
+            let num1, num2, operator, answer, questionText, questionType;
+            
+            if (planet.type === 'basic' || planet.type === 'mixed') {
+                // 加减法
+                const isAdd = Math.random() > 0.5;
+                if (isAdd) {
+                    num1 = Math.floor(Math.random() * (planet.maxNum - 1)) + 1;
+                    num2 = Math.floor(Math.random() * (planet.maxNum - num1)) + 1;
+                    answer = num1 + num2;
+                    operator = '+';
+                    questionType = '加法练习';
+                } else {
+                    num1 = Math.floor(Math.random() * (planet.maxNum - 1)) + 2;
+                    num2 = Math.floor(Math.random() * num1) + 1;
+                    answer = num1 - num2;
+                    operator = '-';
+                    questionType = '减法练习';
+                }
+                questionText = `${num1} ${operator} ${num2} = ?`;
+            } else if (planet.type === 'logic') {
+                // 逻辑题
+                const logicType = Math.floor(Math.random() * 4);
+                switch (logicType) {
+                    case 0: // 比大小
+                        num1 = Math.floor(Math.random() * planet.maxNum) + 1;
+                        num2 = Math.floor(Math.random() * planet.maxNum) + 1;
+                        questionType = '比大小';
+                        if (Math.random() > 0.5) {
+                            questionText = `${num1} 和 ${num2} 哪个更大？`;
+                            answer = Math.max(num1, num2);
+                        } else {
+                            questionText = `${num1} 和 ${num2} 哪个更小？`;
+                            answer = Math.min(num1, num2);
+                        }
+                        break;
+                    case 1: // 连续数
+                        const start = Math.floor(Math.random() * (planet.maxNum - 5)) + 1;
+                        const skip = Math.floor(Math.random() * 2) + 1;
+                        const missing = Math.floor(Math.random() * 3) + 1;
+                        questionType = '找规律';
+                        const seq = [start, start + skip, start + skip * 2, start + skip * 3];
+                        answer = seq[missing];
+                        seq[missing] = '?';
+                        questionText = `${seq.join(', ')} 中？是多少`;
+                        break;
+                    case 2: // 填空题
+                        const sum = Math.floor(Math.random() * (planet.maxNum - 10)) + 10;
+                        num1 = Math.floor(Math.random() * (sum - 1)) + 1;
+                        answer = sum - num1;
+                        questionType = '填空练习';
+                        questionText = `${num1} + ( ) = ${sum}`;
+                        break;
+                    case 3: // 两倍问题
+                        num1 = Math.floor(Math.random() * (planet.maxNum / 2)) + 1;
+                        answer = num1 * 2;
+                        questionType = '倍数问题';
+                        questionText = `${num1} 的两倍是多少？`;
+                        break;
+                }
+            } else if (planet.type === 'advanced') {
+                // 连加连减或填空
+                const type = Math.floor(Math.random() * 3);
+                switch (type) {
+                    case 0: // 连加
+                        num1 = Math.floor(Math.random() * 30) + 1;
+                        num2 = Math.floor(Math.random() * 30) + 1;
+                        const num3 = Math.floor(Math.random() * 30) + 1;
+                        answer = num1 + num2 + num3;
+                        questionType = '连加练习';
+                        questionText = `${num1} + ${num2} + ${num3} = ?`;
+                        break;
+                    case 1: // 加减混合
+                        num1 = Math.floor(Math.random() * 50) + 20;
+                        num2 = Math.floor(Math.random() * 20) + 1;
+                        const num4 = Math.floor(Math.random() * 20) + 1;
+                        answer = num1 - num2 + num4;
+                        questionType = '混合运算';
+                        questionText = `${num1} - ${num2} + ${num4} = ?`;
+                        break;
+                    case 2: // 比较
+                        num1 = Math.floor(Math.random() * planet.maxNum) + 1;
+                        num2 = Math.floor(Math.random() * planet.maxNum) + 1;
+                        questionType = '数字比较';
+                        answer = Math.max(num1, num2) - Math.min(num1, num2);
+                        questionText = `${Math.max(num1, num2)} 比 ${Math.min(num1, num2)} 大多少？`;
+                        break;
+                }
+            }
+            
+            return { questionText, answer, questionType };
+        }
+        
+        // ==================== 开始游戏 ====================
+        function startGame(planetId) {
+            const planet = PLANETS.find(p => p.id === planetId);
+            gameState = {
+                currentPlanet: planet,
+                currentQuestion: 0,
+                questions: [],
+                correctCount: 0,
+                score: 0,
+                startTime: Date.now(),
+                answer: ''
+            };
+            
+            // 生成所有题目
+            for (let i = 0; i < planet.questions; i++) {
+                gameState.questions.push(generateQuestion(planet));
+            }
+            
+            // 更新UI
+            document.getElementById('planet-name').textContent = `${planet.icon} ${planet.name}`;
+            document.getElementById('planet-icon').textContent = planet.icon;
+            showScreen('game-screen');
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            const { currentQuestion, questions, currentPlanet } = gameState;
+            
+            if (currentQuestion >= questions.length) {
+                endGame();
+                return;
+            }
+            
+            const q = questions[currentQuestion];
+            gameState.answer = '';
+            document.getElementById('answer-input').value = '';
+            document.getElementById('question-type').textContent = q.questionType;
+            document.getElementById('question-text').textContent = q.questionText;
+            document.getElementById('question-count').textContent = `${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progress-fill').style.width = `${(currentQuestion / questions.length) * 100}%`;
+            document.getElementById('game-score').textContent = `⭐ ${gameState.score}`;
+            document.getElementById('feedback').innerHTML = '';
+            
+            // 更新星星显示
+            const starsContainer = document.getElementById('stars-earned');
+            const currentStars = Math.floor((gameState.correctCount / (currentQuestion || 1)) * 3);
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.className = 'text-3xl';
+                star.textContent = i < currentStars ? '⭐' : '☆';
+                star.style.opacity = i < currentStars ? '1' : '0.3';
+                starsContainer.appendChild(star);
+            }
+            
+            // 聚焦输入框
+            setTimeout(() => {
+                document.getElementById('answer-input').focus();
+            }, 100);
+        }
+        
+        // ==================== 答案处理 ====================
+        function inputNum(num) {
+            const input = document.getElementById('answer-input');
+            if (input.value.length < 4) {
+                input.value += num;
+                gameState.answer = input.value;
+            }
+        }
+        
+        function clearAnswer() {
+            const input = document.getElementById('answer-input');
+            input.value = input.value.slice(0, -1);
+            gameState.answer = input.value;
+        }
+        
+        function submitAnswer() {
+            const input = document.getElementById('answer-input');
+            const userAnswer = parseInt(input.value);
+            
+            if (isNaN(userAnswer)) {
+                document.getElementById('feedback').innerHTML = '<span class="text-yellow-300">请输入答案哦～</span>';
+                return;
+            }
+            
+            const currentQ = gameState.questions[gameState.currentQuestion];
+            const isCorrect = userAnswer === currentQ.answer;
+            
+            if (isCorrect) {
+                gameState.correctCount++;
+                gameState.score += gameState.currentPlanet.pointsPerCorrect;
+                document.getElementById('feedback').innerHTML = '<span class="text-green-400">✓ 回答正确！真棒！</span>';
+                showRocket();
+            } else {
+                document.getElementById('feedback').innerHTML = `<span class="text-red-400">✗ 正确答案是 ${currentQ.answer}</span>`;
+                document.getElementById('question-text').classList.add('shake-animation');
+                setTimeout(() => {
+                    document.getElementById('question-text').classList.remove('shake-animation');
+                }, 500);
+            }
+            
+            // 禁用输入
+            input.disabled = true;
+            document.querySelectorAll('.num-key').forEach(btn => btn.disabled = true);
+            
+            setTimeout(() => {
+                input.disabled = false;
+                document.querySelectorAll('.num-key').forEach(btn => btn.disabled = false);
+                gameState.currentQuestion++;
+                showQuestion();
+            }, 1500);
+        }
+        
+        // 键盘支持
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('game-screen').classList.contains('active')) {
+                if (e.key >= '0' && e.key <= '9') {
+                    inputNum(parseInt(e.key));
+                } else if (e.key === 'Backspace') {
+                    clearAnswer();
+                } else if (e.key === 'Enter') {
+                    submitAnswer();
+                }
+            }
+        });
+        
+        // ==================== 火箭动画 ====================
+        function showRocket() {
+            const rocket = document.createElement('div');
+            rocket.className = 'rocket';
+            rocket.textContent = '🚀';
+            rocket.style.left = Math.random() * 80 + 10 + '%';
+            rocket.style.animation = 'rocketFly 1s ease-out forwards';
+            document.body.appendChild(rocket);
+            setTimeout(() => rocket.remove(), 1000);
+        }
+        
+        // ==================== 结束游戏 ====================
+        function endGame() {
+            const data = getSaveData();
+            const planet = gameState.currentPlanet;
+            const timeUsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const accuracy = gameState.correctCount / planet.questions;
+            
+            // 计算星星
+            let stars = 0;
+            if (accuracy >= 0.6) stars = 1;
+            if (accuracy >= 0.8) stars = 2;
+            if (accuracy === 1) stars = 3;
+            
+            // 更新数据
+            data.totalScore += gameState.score;
+            data.totalStars += Math.max(0, stars - (data.planetProgress[planet.id]?.stars || 0));
+            data.totalQuestions += planet.questions;
+            data.totalCorrect += gameState.correctCount;
+            
+            const prevProgress = data.planetProgress[planet.id] || { stars: 0, completed: false, bestScore: 0, timesPlayed: 0 };
+            data.planetProgress[planet.id] = {
+                stars: Math.max(prevProgress.stars, stars),
+                completed: prevProgress.completed || stars >= 1,
+                bestScore: Math.max(prevProgress.bestScore, gameState.score),
+                timesPlayed: (prevProgress.timesPlayed || 0) + 1
+            };
+            
+            // 解锁下一关
+            if (stars >= 1 && planet.id < PLANETS.length) {
+                if (!data.unlockedPlanets.includes(planet.id + 1)) {
+                    data.unlockedPlanets.push(planet.id + 1);
+                }
+            }
+            
+            // 添加历史记录
+            data.history.unshift({
+                planetName: planet.name,
+                planetIcon: planet.icon,
+                correct: gameState.correctCount,
+                total: planet.questions,
+                score: gameState.score,
+                stars: stars,
+                time: timeUsed,
+                date: new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+            });
+            if (data.history.length > 20) data.history.pop();
+            
+            saveData(data);
+            
+            // 显示结果
+            document.getElementById('result-emoji').textContent = stars === 3 ? '🏆' : stars >= 2 ? '🎉' : stars >= 1 ? '👍' : '💪';
+            document.getElementById('result-title').textContent = stars >= 1 ? '恭喜过关！' : '继续加油！';
+            document.getElementById('result-correct').textContent = `${gameState.correctCount}/${planet.questions}`;
+            document.getElementById('result-points').textContent = `+${gameState.score}`;
+            document.getElementById('result-time').textContent = `${timeUsed}秒`;
+            
+            const resultStars = document.getElementById('result-stars');
+            resultStars.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.textContent = i < stars ? '⭐' : '☆';
+                star.style.opacity = i < stars ? '1' : '0.3';
+                if (i < stars) {
+                    star.style.animation = `starPop 0.5s ease forwards ${i * 0.3}s`;
+                    star.style.opacity = '0';
+                }
+                resultStars.appendChild(star);
+            }
+            
+            // 下一关按钮
+            const nextBtn = document.getElementById('next-level-btn');
+            if (stars >= 1 && planet.id < PLANETS.length) {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = `🚀 前往${PLANETS[planet.id].name}`;
+            } else if (planet.id === PLANETS.length && stars >= 1) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = '🔄 再试一次';
+            }
+            
+            showScreen('result-screen');
+        }
+        
+        function nextLevel() {
+            const data = getSaveData();
+            const currentId = gameState.currentPlanet.id;
+            
+            // 如果当前关通过了且有下一关
+            if (data.planetProgress[currentId].stars >= 1 && currentId < PLANETS.length) {
+                startGame(currentId + 1);
+            } else {
+                // 重新玩当前关
+                startGame(currentId);
+            }
+        }
+        
+        function exitGame() {
+            if (confirm('确定要退出当前关卡吗？进度不会保存哦～')) {
+                showScreen('planet-screen');
+            }
+        }
+        
+        // ==================== 学习记录 ====================
+        function renderRecords() {
+            const data = getSaveData();
+            
+            document.getElementById('record-total-stars').textContent = data.totalStars;
+            document.getElementById('record-total-score').textContent = data.totalScore;
+            document.getElementById('record-correct-rate').textContent = 
+                data.totalQuestions > 0 ? Math.round(data.totalCorrect / data.totalQuestions * 100) + '%' : '0%';
+            document.getElementById('record-planets').textContent = data.unlockedPlanets.length;
+            
+            // 星球进度列表
+            const planetsList = document.getElementById('record-planets-list');
+            planetsList.innerHTML = '';
+            PLANETS.forEach(planet => {
+                const progress = data.planetProgress[planet.id];
+                const isUnlocked = data.unlockedPlanets.includes(planet.id);
+                const stars = progress?.stars || 0;
+                
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between bg-white/5 rounded-xl p-3';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${isUnlocked ? planet.icon : '🔒'}</span>
+                        <div>
+                            <div class="text-white font-bold">${planet.name}</div>
+                            <div class="text-white/60 text-sm">${planet.description}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-yellow-300">
+                            ${isUnlocked ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '未解锁'}
+                        </div>
+                        ${progress?.bestScore ? `<div class="text-cyan-300 text-sm">最高${progress.bestScore}分</div>` : ''}
+                    </div>
+                `;
+                planetsList.appendChild(item);
+            });
+            
+            // 历史记录
+            const historyList = document.getElementById('record-history');
+            historyList.innerHTML = '';
+            if (data.history.length === 0) {
+                historyList.innerHTML = '<div class="text-white/60 text-center py-4">还没有练习记录，快去开始冒险吧！</div>';
+            } else {
+                data.history.forEach(record => {
+                    const item = document.createElement('div');
+                    item.className = 'flex items-center justify-between bg-white/5 rounded-xl p-3';
+                    const accuracy = Math.round(record.correct / record.total * 100);
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${record.planetIcon}</span>
+                            <div>
+                                <div class="text-white font-bold">${record.planetName}</div>
+                                <div class="text-white/60 text-sm">${record.date}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-yellow-300">${'⭐'.repeat(record.stars)}${'☆'.repeat(3-record.stars)}</div>
+                            <div class="text-white/60 text-sm">${record.correct}/${record.total} (${accuracy}%)</div>
+                        </div>
+                    `;
+                    historyList.appendChild(item);
+                });
+            }
+        }
+        
+        function resetProgress() {
+            if (confirm('确定要重置所有进度吗？这将清除所有数据！')) {
+                localStorage.removeItem('spaceMathGame');
+                updateHomeStats();
+                renderRecords();
+                alert('进度已重置！');
+            }
+        }
+        
+        // ==================== 初始化 ====================
+        createStars();
+        updateHomeStats();
+    </script>
+</body>
+</html>

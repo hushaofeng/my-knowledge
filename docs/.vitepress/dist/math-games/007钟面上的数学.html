@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>乐乐老师·钟面上的数学</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;}
+body{background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);min-height:100vh;overflow-x:hidden;color:#2d3748;}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.15) 1px,transparent 1px),radial-gradient(circle at 80% 70%,rgba(255,255,255,.1) 1px,transparent 1px);background-size:60px 60px,90px 90px;pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:20px;flex-direction:column;align-items:center;}
+.screen.active{display:flex;}
+.card{background:rgba(255,255,255,.96);border-radius:28px;box-shadow:0 20px 60px rgba(118,75,162,.3);padding:30px;max-width:760px;width:100%;backdrop-filter:blur(10px);}
+h1.title{font-size:clamp(28px,5vw,48px);font-weight:900;color:#fff;text-align:center;text-shadow:0 4px 20px rgba(0,0,0,.2);margin-bottom:10px;letter-spacing:2px;}
+.subtitle{color:rgba(255,255,255,.9);font-size:18px;text-align:center;margin-bottom:24px;}
+h2.stitle{font-size:clamp(22px,3.5vw,30px);color:#553c9a;font-weight:800;text-align:center;margin-bottom:10px;}
+p.desc{text-align:center;color:#718096;font-size:16px;margin-bottom:20px;line-height:1.6;}
+.btn{border:none;border-radius:50px;padding:14px 32px;font-size:18px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-primary{background:linear-gradient(135deg,#f6ad55,#ed8936);color:#fff;box-shadow:0 8px 20px rgba(237,137,54,.4);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(237,137,54,.5);}
+.btn-secondary{background:rgba(255,255,255,.9);color:#764ba2;border:2px solid #764ba2;}
+.btn-secondary:hover{background:#f7fafc;}
+.btn-big{font-size:22px;padding:18px 44px;margin-top:10px;}
+.center{text-align:center;}
+.teacher-tip{background:linear-gradient(135deg,#fefcbf,#fef5e7);border-left:6px solid #f6ad55;border-radius:16px;padding:14px 18px;margin-bottom:20px;font-size:15px;line-height:1.7;color:#744210;}
+.teacher-tip b{color:#c05621;}
+.stars-badge{display:inline-flex;gap:3px;font-size:22px;margin-left:8px;}
+.stars-badge .s{filter:grayscale(1);opacity:.4;}
+.stars-badge .s.on{filter:none;opacity:1;}
+.progress-bar{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:16px 0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#48bb78,#38a169);border-radius:10px;transition:width .4s;}
+.qnum{font-size:15px;color:#718096;font-weight:600;margin-bottom:8px;}
+.qtext{font-size:20px;font-weight:700;color:#2d3748;margin-bottom:18px;line-height:1.6;}
+.qarea{display:flex;justify-content:center;margin:16px 0;min-height:60px;align-items:center;flex-wrap:wrap;gap:12px;}
+
+/* 钟面SVG */
+.clock-wrap{display:flex;justify-content:center;margin:10px 0;}
+.clock-wrap svg{max-width:100%;height:auto;}
+
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0;}
+.opt{background:#f7fafc;border:3px solid #e2e8f0;border-radius:16px;padding:14px 10px;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;color:#2d3748;}
+.opt:hover{border-color:#a0aec0;transform:translateY(-2px);}
+.opt.sel{border-color:#ed8936;background:#fffaf0;color:#c05621;}
+.opt.right{border-color:#48bb78;background:#f0fff4;color:#22543d;animation:bounce .4s;}
+.opt.wrong{border-color:#f56565;background:#fff5f5;color:#742a2a;animation:shake .4s;}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* 数字输入 */
+.input-box{display:inline-flex;align-items:center;justify-content:center;background:#fff;border:3px solid #ed8936;border-radius:14px;width:70px;height:56px;font-size:26px;font-weight:800;color:#c05621;text-align:center;margin:0 4px;outline:none;}
+.input-box:focus{box-shadow:0 0 0 4px rgba(237,137,54,.2);}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:16px auto;}
+.key{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;font-size:22px;font-weight:700;cursor:pointer;transition:all .15s;color:#4a5568;}
+.key:active{background:#fed7aa;transform:scale(.95);}
+.key.wide{grid-column:span 2;background:#764ba2;color:#fff;border-color:#764ba2;}
+.key.del{background:#fc8181;color:#fff;border-color:#fc8181;}
+
+.feedback{text-align:center;padding:14px;border-radius:14px;font-size:18px;font-weight:700;margin:12px 0;min-height:52px;display:flex;align-items:center;justify-content:center;}
+.feedback.ok{background:#f0fff4;color:#22543d;}
+.feedback.bad{background:#fff5f5;color:#742a2a;}
+
+.nav-btns{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap;}
+.nav-btns .btn{flex:1;min-width:120px;}
+
+/* 关卡选择 */
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:10px;}
+.level-card{background:linear-gradient(145deg,#fff,#f7fafc);border-radius:20px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .25s;border:3px solid transparent;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.08);}
+.level-card:hover:not(.locked){transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.15);border-color:#ed8936;}
+.level-card.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.5);}
+.level-icon{font-size:42px;margin-bottom:6px;}
+.level-name{font-size:16px;font-weight:700;color:#2d3748;margin-bottom:6px;}
+.level-ls{font-size:18px;}
+.lock{position:absolute;top:8px;right:8px;font-size:22px;}
+
+/* 结算 */
+.result-stars{font-size:64px;text-align:center;margin:20px 0;letter-spacing:10px;}
+.result-title{font-size:clamp(24px,4vw,32px);font-weight:900;text-align:center;color:#764ba2;margin-bottom:10px;}
+.medal{font-size:80px;text-align:center;margin:10px 0;}
+
+/* 转盘指针拖拽交互 */
+.clock-interactive{position:relative;display:inline-block;}
+.clock-interactive svg{display:block;}
+.rot-handle{cursor:grab;}
+.rot-handle:active{cursor:grabbing;}
+
+/* 浮动装饰 */
+.deco{position:fixed;font-size:40px;opacity:.15;pointer-events:none;z-index:0;animation:float 8s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-20px) rotate(10deg)}}
+.d1{top:10%;left:5%;animation-delay:0s;}
+.d2{top:30%;right:8%;animation-delay:2s;}
+.d3{bottom:15%;left:10%;animation-delay:4s;}
+.d4{bottom:30%;right:5%;animation-delay:1s;font-size:34px;}
+.confetti{position:fixed;width:10px;height:10px;pointer-events:none;z-index:999;border-radius:2px;}
+.top-bar{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:760px;margin-bottom:14px;color:#fff;font-weight:700;}
+.score-box{background:rgba(255,255,255,.25);padding:8px 18px;border-radius:50px;backdrop-filter:blur(10px);}
+.back-btn{background:rgba(255,255,255,.25);border:none;color:#fff;padding:8px 16px;border-radius:50px;cursor:pointer;font-weight:700;font-size:14px;}
+.back-btn:hover{background:rgba(255,255,255,.4);}
+.drag-hint{font-size:13px;color:#a0aec0;text-align:center;margin-top:6px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0;}
+.stat-card{background:linear-gradient(145deg,#fefcbf,#fef5e7);border-radius:16px;padding:16px;text-align:center;}
+.stat-v{font-size:28px;font-weight:900;color:#c05621;}
+.stat-l{font-size:13px;color:#744210;margin-top:4px;}
+.empty{text-align:center;color:#a0aec0;padding:30px 0;}
+</style>
+</head>
+<body>
+<a id="hubBackBtn" href="学而思一年级数学思维游戏合集.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,138,61,.6);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:#ff6b35;text-decoration:none;box-shadow:0 4px 12px rgba(255,107,53,.2);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(255,107,53,.3)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(255,107,53,.2)'">🏠 返回合集</a>
+<div class="deco d1">🕐</div><div class="deco d2">⏰</div><div class="deco d3">⏱️</div><div class="deco d4">🕰️</div>
+
+<!-- 首页 -->
+<div class="screen active" id="home">
+  <div style="margin-top:8vh;text-align:center;">
+    <div style="font-size:80px;margin-bottom:8px;">⏰</div>
+    <h1 class="title">钟面上的数学</h1>
+    <p class="subtitle">乐乐老师陪你认钟表 · 一年级暑期第七讲</p>
+    <div class="card" style="margin:20px auto;text-align:left;">
+      <h2 class="stitle">🕐 欢迎来到钟表课堂！</h2>
+      <p class="desc">小朋友们，在我们的生活中离不开时间。要想知道时间，就要学会<b style="color:#c05621">认识钟表</b>：<br>
+      短针是<b>时针</b>，长针是<b>分针</b>；<br>分针指向12是整时，指向6是半时。</p>
+      <div style="text-align:center;margin:10px 0 4px;">
+        <button class="btn btn-primary btn-big" onclick="goLevels()">开始认钟表 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 关卡选择 -->
+<div class="screen" id="levels">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('home')">← 返回</button>
+    <div class="score-box">⭐ <span id="totalStars">0</span>/21 &nbsp;|&nbsp; 🏆 <span id="totalScore">0</span>分</div>
+  </div>
+  <h1 class="title">选择关卡</h1>
+  <p class="subtitle">跟着乐乐老师从认钟面开始闯关吧~</p>
+  <div class="card">
+    <div class="levels" id="levelGrid"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn btn-secondary" onclick="resetAll()">🔄 重置进度</button>
+    </div>
+  </div>
+</div>
+
+<!-- 答题页 -->
+<div class="screen" id="game">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('levels')">← 关卡</button>
+    <div class="score-box" id="gameScore">0分</div>
+  </div>
+  <div class="card">
+    <div class="qnum" id="qnum"></div>
+    <div class="teacher-tip" id="ttip"></div>
+    <div class="progress-bar"><div class="progress-fill" id="pbar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qarea" id="qarea"></div>
+    <div id="qopts" class="options"></div>
+    <div class="keypad" id="keypad" style="display:none;"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="nav-btns">
+      <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()">← 上一题</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQ()">下一题 →</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitAns()" style="display:none;">提交答案 ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算页 -->
+<div class="screen" id="result">
+  <div style="margin-top:6vh;">
+    <div class="medal" id="medal">🏆</div>
+    <div class="card" style="text-align:center;">
+      <div class="result-stars" id="resStars"></div>
+      <div class="result-title" id="resTitle">闯关成功！</div>
+      <div id="resMsg" style="color:#718096;font-size:16px;line-height:1.7;margin:10px 0 18px;"></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-v" id="rRight">0</div><div class="stat-l">答对</div></div>
+        <div class="stat-card"><div class="stat-v" id="rWrong">0</div><div class="stat-l">答错</div></div>
+        <div class="stat-card"><div class="stat-v" id="rScore">0</div><div class="stat-l">本关积分</div></div>
+      </div>
+      <button class="btn btn-primary btn-big" onclick="showScreen('levels')" style="margin-top:10px;">继续闯关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ SVG 钟面绘制 ============
+// h:0-12 m:0-59
+function drawClock(h,m,opts={}){
+  const {size=220, showNumbers=true, interactive=false, hDrag=false, mDrag=false} = opts;
+  const cx=size/2, cy=size/2, r=size/2-12;
+  let html = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  // 外框
+  html += `<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="#f6ad55" opacity=".3"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fffaf0" stroke="#c05621" stroke-width="4"/>`;
+  // 刻度
+  for(let i=0;i<60;i++){
+    const angle = (i/60)*Math.PI*2 - Math.PI/2;
+    const isMajor = i%5===0;
+    const r1 = r - (isMajor?12:5);
+    const x1=cx+Math.cos(angle)*r1, y1=cy+Math.sin(angle)*r1;
+    const x2=cx+Math.cos(angle)*(r-2), y2=cy+Math.sin(angle)*(r-2);
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor?'#c05621':'#fbd38d'}" stroke-width="${isMajor?3:1}" stroke-linecap="round"/>`;
+  }
+  // 数字
+  if(showNumbers){
+    for(let i=1;i<=12;i++){
+      const angle = (i/12)*Math.PI*2 - Math.PI/2;
+      const nr = r - 26;
+      const x=cx+Math.cos(angle)*nr, y=cy+Math.sin(angle)*nr+6;
+      html += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size*0.09}" font-weight="800" fill="#744210">${i}</text>`;
+    }
+  }
+  // 指针（在后面代码中可拖动）
+  const hAngle = ((h%12 + m/60)/12)*360 - 90;
+  const mAngle = (m/60)*360 - 90;
+  const hr = r*0.5, mrl=r*0.75;
+  const hx=cx+Math.cos(hAngle*Math.PI/180)*hr, hy=cy+Math.sin(hAngle*Math.PI/180)*hr;
+  const mx=cx+Math.cos(mAngle*Math.PI/180)*mrl, my=cy+Math.sin(mAngle*Math.PI/180)*mrl;
+  const hClass = hDrag ? 'rot-handle' : '';
+  const mClass = mDrag ? 'rot-handle' : '';
+  html += `<line id="hourHand" class="${hClass}" data-type="h" x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#742a2a" stroke-width="7" stroke-linecap="round"/>`;
+  html += `<line id="minHand" class="${mClass}" data-type="m" x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#c05621" stroke-width="5" stroke-linecap="round"/>`;
+  // 中心点
+  html += `<circle cx="${cx}" cy="${cy}" r="7" fill="#742a2a"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="3" fill="#fff"/>`;
+  html += `</svg>`;
+  return html;
+}
+
+// ============ 关卡/题目数据 ============
+const LEVELS = [
+  {
+    id:1, icon:'🕐', name:'认识钟面', tip:'乐乐老师：钟面上有12个数字、12个大格、60个小格。<b>短粗的是时针，细长的是分针</b>。',
+    questions:[
+      {
+        q:'钟面上短而粗的针叫什么？长而细的针叫什么？',
+        type:'multi', tip:'短针走得慢，长针走得快~',
+        opts:['时针（短粗），分针（细长）','分针（短粗），时针（细长）','秒针（短粗），时针（细长）'],
+        answer:0
+      },
+      {
+        q:'钟面上一圈共有多少个大格？',
+        type:'single', tip:'1到12每个数字之间是一个大格哦~',
+        opts:['6个','12个','60个'],
+        answer:1
+      },
+      {
+        q:'钟面上每个大格分成5个小格，一圈共多少个小格？',
+        type:'single', tip:'12×5 = ？算一算~',
+        opts:['30个','60个','100个'],
+        answer:1
+      },
+      {
+        q:'时针从数字1走到数字2，走1大格是多长时间？',
+        type:'single', tip:'时针走一大格就是1小时~',
+        opts:['5分钟','1小时','1分钟'],
+        answer:1
+      },
+      {
+        q:'分针走1小格是多长时间？走1大格（从1到2）呢？',
+        type:'single', tip:'分针走一小格是1分钟，走一大格是5分钟~',
+        opts:['1分钟，5分钟','5分钟，1小时','1小时，1分钟'],
+        answer:0
+      }
+    ]
+  },
+  {
+    id:2, icon:'🔔', name:'几时整', tip:'乐乐老师：<b>分针指向12，时针指向几就是几时</b>。整时最容易认啦！',
+    questions:[
+      {q:'看一看，这个钟面是几点？',type:'single',clock:{h:1,m:0},tip:'分针指向12，时针指向1→1点整',opts:['1时','2时','12时'],answer:0},
+      {q:'看一看，这个钟面是几点？',type:'single',clock:{h:10,m:0},tip:'分针指向12，时针指向10→10点',opts:['2时','10时','11时'],answer:1},
+      {q:'看一看，这个钟面是几点？（凌晨3点）',type:'single',clock:{h:3,m:0},tip:'分针12，时针指向3→3时',opts:['3时','12时15分','6时'],answer:0},
+      {q:'看一看，这个钟面是几点？（凌晨4点）',type:'single',clock:{h:4,m:0},tip:'分针12，时针指向4→4时',opts:['2时','4时','12时20分'],answer:1},
+      {q:'电子计时法：5时可以表示成 5:00，那么 12时应该写成？',type:'single',tip:'整时就是时:00',opts:['12:30','12:00','0:00'],answer:1}
+    ]
+  },
+  {
+    id:3, icon:'🕡', name:'几时半', tip:'乐乐老师：<b>分针指向6就是几时半</b>，时针刚过几就是几点半（也就是几点30分）。',
+    questions:[
+      {q:'看一看，这个钟面是几点半？',type:'single',clock:{h:10,m:30},tip:'分针指向6，时针在10和11之间→10点半',opts:['10:30','11:30','6:30'],answer:0},
+      {q:'看一看，这个钟面是几点半？',type:'single',clock:{h:5,m:30},tip:'分针指向6，时针在5和6之间→5点半',opts:['6:30','5:30','11:30'],answer:1},
+      {q:'看一看，这个钟面是几点半？',type:'single',clock:{h:3,m:30},tip:'分针指向6，时针在3和4之间→3点半',opts:['3:30','6:15','2:30'],answer:0},
+      {q:'看一看，这个钟面是几点半？',type:'single',clock:{h:8,m:30},tip:'分针指向6，时针在8和9之间→8点半',opts:['6:40','8:30','9:30'],answer:1},
+      {q:'电子计时法：1时半 = 1:30，那么9时半=？',type:'single',tip:'半时就是 :30',opts:['9:00','9:30','6:45'],answer:1},
+      {q:'7时半、3时半、11时半用电子计时法表示，错误的是？',type:'single',tip:'都是 :30 结尾',opts:['7:30','3:30','11:00'],answer:2}
+    ]
+  },
+  {
+    id:4, icon:'🥔', name:'土豆的一天', tip:'乐乐老师：土豆的一天真忙碌！我们来看看他几点在做什么~ 上午、中午、下午、晚上，时间都要认对哦！',
+    questions:[
+      {q:'土豆上午起床上学，钟面上是几点？',type:'single',clock:{h:8,m:30},tip:'分针指向6，时针过8→8点半',opts:['上午8:30','上午7:30','下午8:30'],answer:0},
+      {q:'土豆中午吃午饭，钟面上是几点？',type:'single',clock:{h:11,m:30},tip:'分针指向6，时针过11→11点半',opts:['中午11:30','中午12:30','下午1:30'],answer:0},
+      {q:'土豆下午放学回家，钟面上是几点？',type:'single',clock:{h:4,m:30},tip:'分针指向6，时针过4→下午4点半',opts:['下午4:30','上午4:30','下午3:30'],answer:0},
+      {q:'土豆晚上睡觉，钟面上是几点？',type:'single',clock:{h:9,m:30},tip:'分针指向6，时针过9→晚上9点半',opts:['晚上9:30','晚上8:30','上午9:30'],answer:0}
+    ]
+  },
+  {
+    id:5, icon:'🐜', name:'几时几分', tip:'乐乐老师：分针指向1是5分，指向2是10分……每个数字×5就是几分！时针<b>刚过几</b>就是几点多。',
+    questions:[
+      {q:'看看小蚂蚁早上几点起床？分针指向1（5分），时针刚过7→',type:'single',clock:{h:7,m:5},tip:'分针指向1=5分，时针过7→7:05',opts:['早上7:05','早上1:35','早上7:25'],answer:0},
+      {q:'小蚂蚁几点去上学？分针指向5过1小格（26分），时针刚过7→',type:'single',clock:{h:7,m:26},tip:'25+1=26分，时针过7→7:26',opts:['早上7:26','早上5:37','早上6:26'],answer:0},
+      {q:'中午小蚂蚁吃午饭，分针指向6（30分），时针过11→',type:'single',clock:{h:11,m:30},tip:'分针指向6=30分，时针过11→11:30',opts:['中午6:55','中午11:30','中午12:30'],answer:1},
+      {q:'下午小蚂蚁放学，分针指向12，时针指向5→',type:'single',clock:{h:5,m:0},tip:'分针指向12，时针指向5→5点整',opts:['下午1:25','下午4:00','下午5:00'],answer:2},
+      {q:'晚上小蚂蚁吃晚饭，分针指向7（35分），时针过6→',type:'single',clock:{h:6,m:35},tip:'7×5=35分，时针过6→6:35',opts:['晚上6:35','晚上7:30','晚上5:35'],answer:0},
+      {q:'晚上小蚂蚁睡觉，分针走9小格（9分），时针刚过9→',type:'single',clock:{h:9,m:9},tip:'9小格=9分，时针刚过9→9:09',opts:['晚上9:45','晚上9:09','晚上8:45'],answer:1}
+    ]
+  },
+  {
+    id:6, icon:'✏️', name:'我会画钟表', tip:'乐乐老师：这一关我们来画指针！<b>时针短、分针长</b>。整时分针指12，半时分针指6。你可以拖动指针旋转哦~',
+    questions:[
+      {q:'请画出 1:00 的时针和分针（拖动指针到正确位置）',type:'draw',target:{h:1,m:0},tip:'分针指向12，时针指向1'},
+      {q:'请画出 6:00 的时针和分针',type:'draw',target:{h:6,m:0},tip:'分针指向12，时针指向6'},
+      {q:'请画出 3:00 的时针和分针',type:'draw',target:{h:3,m:0},tip:'分针指向12，时针指向3'},
+      {q:'请画出 3:30 的时针和分针（几时半）',type:'draw',target:{h:3,m:30},tip:'分针指向6，时针在3和4中间'},
+      {q:'请画出 5时半 的时针和分针',type:'draw',target:{h:5,m:30},tip:'分针指向6，时针在5和6之间'}
+    ]
+  },
+  {
+    id:7, icon:'🧠', name:'时间小挑战', tip:'乐乐老师：时间也会算一算！结束时间-开始时间=经过的时间；<b>听故事的同时可以做别的事哦~</b>',
+    questions:[
+      {q:'小宝4点10分开始写语文作业，写到4点40分，写了多长时间？',type:'single',tip:'4:40 - 4:10 = 30分钟',opts:['20分钟','30分钟','40分钟'],answer:1},
+      {q:'小宝接着写数学作业写到5点10分。语文+数学一共写了多久？（4:10到5:10）',type:'single',tip:'从4:10到5:10刚好1小时',opts:['30分钟','50分钟','1小时'],answer:2},
+      {q:'小聪明早上起床：刷牙1分钟、洗脸1分钟、梳头2分钟、听新闻5分钟。最少需要多长时间做完所有事？（听新闻时可以同时做其他事）',type:'single',tip:'听新闻5分钟的同时，可以刷牙洗脸梳头（1+1+2=4分钟<5分钟）',opts:['9分钟','5分钟','4分钟'],answer:1},
+      {q:'现在是3时，过1小时后是几时？',type:'single',tip:'3 + 1 = ？',opts:['2时','3时','4时'],answer:2},
+      {q:'现在是10时半，过半小时是几时？',type:'single',tip:'半+半=1小时，10时半+30分=11时',opts:['10时','11时','11时半'],answer:1},
+      {q:'分针从12走到3，走了多少分钟？',type:'single',tip:'3大格×5分钟=15分钟',opts:['3分钟','15分钟','30分钟'],answer:1}
+    ]
+  }
+];
+
+// ============ 全局状态 ============
+const STORE_KEY = 'zhongmian_game_v1';
+let gameState = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+if(!gameState.levels) gameState.levels = {}; // {levelId:{stars,score,right}}
+if(!gameState.total) gameState.total = {stars:0,score:0};
+
+let curLevel = null, curQIdx = 0, curRight=0, curWrong=0, curAnswers=[];
+// 画钟表拖拽状态
+let clockState = {h:0,m:0};
+
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(gameState));}
+
+// ============ 屏幕切换 ============
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='levels') renderLevels();
+}
+
+// ============ 渲染关卡列表 ============
+function renderLevels(){
+  const grid=document.getElementById('levelGrid');
+  let totalStars=0,totalScore=0,maxUnlocked=1;
+  grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const st=gameState.levels[lv.id];
+    const stars=st?st.stars:0;
+    const locked = i>0 && !(gameState.levels[LEVELS[i-1].id] && gameState.levels[LEVELS[i-1].id].stars>=1);
+    totalStars+=stars;
+    totalScore+=st?st.score:0;
+    const div=document.createElement('div');
+    div.className='level-card'+(locked?' locked':'');
+    div.innerHTML=`
+      ${locked?'<div class="lock">🔒</div>':''}
+      <div class="level-icon">${lv.icon}</div>
+      <div class="level-name">${i+1}. ${lv.name}</div>
+      <div class="level-ls">
+        ${[1,2,3].map(s=>`<span class="${s<=stars?'':'s'}" style="color:#f6ad55;">★</span>`).join('')}
+      </div>
+      <div style="font-size:12px;color:#a0aec0;margin-top:4px;">${lv.questions.length}题</div>
+    `;
+    if(!locked) div.onclick=()=>startLevel(lv.id);
+    grid.appendChild(div);
+  });
+  document.getElementById('totalStars').textContent=totalStars;
+  document.getElementById('totalScore').textContent=totalScore;
+}
+
+function goLevels(){showScreen('levels');}
+
+// ============ 开始关卡 ============
+function startLevel(id){
+  curLevel=LEVELS.find(l=>l.id===id);
+  curQIdx=0;curRight=0;curWrong=0;curAnswers=[];
+  showScreen('game');
+  renderQ();
+}
+
+// ============ 渲染题目 ============
+function renderQ(){
+  const q=curLevel.questions[curQIdx];
+  document.getElementById('qnum').textContent=`第${curQIdx+1}/${curLevel.questions.length}题`;
+  document.getElementById('ttip').innerHTML=`<b>👩‍🏫 乐乐老师：</b>${curLevel.tip}`;
+  document.getElementById('pbar').style.width=((curQIdx)/curLevel.questions.length*100)+'%';
+  document.getElementById('gameScore').textContent=`${curRight*10}分`;
+  document.getElementById('fb').textContent='';
+  document.getElementById('fb').className='feedback';
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('qopts').innerHTML='';
+  document.getElementById('keypad').style.display='none';
+  document.getElementById('submitBtn').style.display='none';
+  document.getElementById('prevBtn').style.display=curQIdx>0?'inline-flex':'none';
+  document.getElementById('nextBtn').style.display=(curQIdx<curLevel.questions.length-1)?'inline-flex':'none';
+
+  const area=document.getElementById('qarea');
+  area.innerHTML='';
+
+  // 显示钟面（看时间题）
+  if(q.clock){
+    const cw=document.createElement('div');
+    cw.className='clock-wrap';
+    cw.innerHTML=drawClock(q.clock.h,q.clock.m,{size:200});
+    area.appendChild(cw);
+  }
+
+  // 画指针题
+  if(q.type==='draw'){
+    drawClock = {h:12,m:0}; // 初始归位
+    const cw=document.createElement('div');
+    cw.className='clock-wrap';
+    cw.innerHTML=`<div class="clock-interactive" id="drawClockBox">${drawClock(clockState.h,clockState.m,{size:260,interactive:true,hDrag:true,mDrag:true})}</div>
+      <div class="drag-hint">👆 拖动时针（深色短粗）和分针（橙色细长）到正确位置</div>
+      <div style="text-align:center;margin-top:8px;"><span id="drawTime" style="font-size:20px;font-weight:800;color:#c05621;background:#fffaf0;padding:6px 14px;border-radius:10px;border:2px dashed #f6ad55;">12:00</span></div>
+    `;
+    area.appendChild(cw);
+    document.getElementById('submitBtn').style.display='inline-flex';
+    document.getElementById('nextBtn').style.display='none';
+    setTimeout(initDrawClock,50);
+    return;
+  }
+
+  // 选择题/单选题
+  if(q.type==='single'||q.type==='multi'){
+    const opts=document.getElementById('qopts');
+    q.opts.forEach((o,i)=>{
+      const d=document.createElement('div');
+      d.className='opt';d.textContent=o;
+      d.onclick=()=>{
+        document.querySelectorAll('#qopts .opt').forEach(x=>x.classList.remove('sel'));
+        d.classList.add('sel');
+        checkSel(i);
+      };
+      opts.appendChild(d);
+    });
+  }
+}
+
+// ============ 选择题自动判定 ============
+function checkSel(idx){
+  const q=curLevel.questions[curQIdx];
+  const opts=document.querySelectorAll('#qopts .opt');
+  if(idx===q.answer){
+    opts[idx].classList.add('right');
+    if(!curAnswers[curQIdx]){
+      curRight++;curAnswers[curQIdx]={ok:true};
+      confetti();
+    }
+    showFb(true,'答对啦！真棒~ 🌟');
+    setTimeout(()=>{
+      if(curQIdx<curLevel.questions.length-1){nextQ();}
+      else{finishLevel();}
+    },900);
+  }else{
+    opts[idx].classList.add('wrong');
+    opts[q.answer].classList.add('right');
+    if(!curAnswers[curQIdx]){
+      curWrong++;curAnswers[curQIdx]={ok:false};
+    }
+    showFb(false,`答错啦，正确答案是"${q.opts[q.answer]}"。${q.tip||''}`);
+    setTimeout(()=>{
+      if(curQIdx<curLevel.questions.length-1){nextQ();}
+      else{finishLevel();}
+    },1800);
+  }
+}
+
+function showFb(ok,msg){
+  const fb=document.getElementById('fb');
+  fb.className='feedback '+(ok?'ok':'bad');
+  fb.textContent=msg;
+}
+
+// ============ 画钟表拖拽 ============
+function initDrawClock(){
+  const box=document.getElementById('drawClockBox');
+  if(!box)return;
+  const svg=box.querySelector('svg');
+  const rect=svg.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const hHand=svg.querySelector('#hourHand');
+  const mHand=svg.querySelector('#minHand');
+  let dragging=null;
+
+  function getAngle(e){
+    const t=e.touches?e.touches[0]:e;
+    const dx=t.clientX-cx, dy=t.clientY-cy;
+    let a=Math.atan2(dy,dx)*180/Math.PI+90;
+    if(a<0)a+=360;
+    return a;
+  }
+  function updateHand(type,angle){
+    const hand = type==='h'?hHand:mHand;
+    const r = type==='h'?0.5*((rect.width/2)-12):0.75*((rect.width/2)-12);
+    const x=cx-rect.left+Math.cos((angle-90)*Math.PI/180)*r;
+    const y=cy-rect.top+Math.sin((angle-90)*Math.PI/180)*r;
+    hand.setAttribute('x2',x);hand.setAttribute('y2',y);
+    if(type==='h'){
+      // 时针每30度1小时
+      let h=Math.round(angle/30)%12;if(h===0)h=12;
+      clockState.h=h;
+    }else{
+      // 分针每6度1分钟，吸附到5分钟
+      let m=Math.round(angle/6)%60;
+      // 吸附到5的倍数（对一年级更友好）
+      m = Math.round(m/5)*5;
+      if(m===60)m=0;
+      clockState.m=m;
+      // 更新分针位置（按吸附后）
+      const mAngle=m*6;
+      const x2=cx-rect.left+Math.cos((mAngle-90)*Math.PI/180)*r;
+      const y2=cy-rect.top+Math.sin((mAngle-90)*Math.PI/180)*r;
+      hand.setAttribute('x2',x2);hand.setAttribute('y2',y2);
+    }
+    // 时针位置要考虑分针带动（分针30分时时针在两数中间）
+    if(type==='m'){
+      const hAngle=(clockState.h%12)*30 + clockState.m/60*30;
+      const hr=0.5*((rect.width/2)-12);
+      const x2=cx-rect.left+Math.cos((hAngle-90)*Math.PI/180)*hr;
+      const y2=cy-rect.top+Math.sin((hAngle-90)*Math.PI/180)*hr;
+      hHand.setAttribute('x2',x2);hHand.setAttribute('y2',y2);
+    }
+    updateDrawTime();
+  }
+  function startDrag(type){return function(e){e.preventDefault();dragging=type;};}
+  function onMove(e){
+    if(!dragging)return;
+    e.preventDefault();
+    updateHand(dragging,getAngle(e));
+  }
+  function endDrag(){dragging=null;}
+  hHand.addEventListener('mousedown',startDrag('h'));
+  mHand.addEventListener('mousedown',startDrag('m'));
+  hHand.addEventListener('touchstart',startDrag('h'),{passive:false});
+  mHand.addEventListener('touchstart',startDrag('m'),{passive:false});
+  window.addEventListener('mousemove',onMove);
+  window.addEventListener('touchmove',onMove,{passive:false});
+  window.addEventListener('mouseup',endDrag);
+  window.addEventListener('touchend',endDrag);
+}
+function updateDrawTime(){
+  const el=document.getElementById('drawTime');
+  if(!el)return;
+  let h=clockState.h,m=clockState.m;
+  el.textContent = `${h}:${m<10?'0'+m:m}`;
+}
+
+// ============ 画钟表提交 ============
+function submitAns(){
+  const q=curLevel.questions[curQIdx];
+  if(q.type==='draw'){
+    // 允许时针小时正/30分偏移误差；分针±5分钟内
+    let h=clockState.h,m=clockState.m;
+    const th=q.target.h, tm=q.target.m;
+    // 整时：分针必须=0，时针=th
+    // 半时：分针=30，时针在th和th+1之间（即h=th）
+    const mOk = m===tm;
+    // 时针：半点时因为吸附分针会带动时针，接受 h=th
+    let hOk = (h===th);
+    // 整时特殊：时针可能显示12当th=12
+    if(th===12 && h===12)hOk=true;
+    if(mOk && hOk){
+      if(!curAnswers[curQIdx]){curRight++;curAnswers[curQIdx]={ok:true};}
+      showFb(true,'指针画对啦！真棒~ 🌟');
+      confetti();
+    }else{
+      if(!curAnswers[curQIdx]){curWrong++;curAnswers[curQIdx]={ok:false};}
+      showFb(false,`不对哦~ 正确是 ${th}:${tm<10?'0'+tm:tm}。${q.tip||''}`);
+    }
+    setTimeout(()=>{
+      if(curQIdx<curLevel.questions.length-1){nextQ();}
+      else{finishLevel();}
+    },1800);
+  }
+}
+
+// ============ 导航 ============
+function nextQ(){curQIdx++;renderQ();}
+function prevQ(){if(curQIdx>0){curQIdx--;renderQ();}}
+
+// ============ 结算 ============
+function finishLevel(){
+  const total=curLevel.questions.length;
+  const rate=curRight/total;
+  let stars=1;
+  if(rate>=0.8)stars=2;
+  if(rate>=1)stars=3;
+  const score=curRight*10;
+  // 保存
+  const prev=gameState.levels[curLevel.id]||{stars:0,score:0,right:0};
+  gameState.levels[curLevel.id]={
+    stars:Math.max(prev.stars,stars),
+    score:Math.max(prev.score,score),
+    right:Math.max(prev.right,curRight)
+  };
+  // 重算总分
+  let ts=0,tss=0;
+  Object.values(gameState.levels).forEach(v=>{ts+=v.stars;tss+=v.score;});
+  gameState.total={stars:ts,score:tss};
+  save();
+
+  document.getElementById('resStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('rRight').textContent=curRight;
+  document.getElementById('rWrong').textContent=curWrong;
+  document.getElementById('rScore').textContent=score;
+  let title,msg,medal;
+  if(stars===3){title='太棒了！满分通关！ 🌟';msg='你真是个认钟表小能手！每道题都答对了，乐乐老师为你骄傲！';medal='🏆';}
+  else if(stars===2){title='做得不错！继续加油~';msg='差一点点就全对啦！再玩一次把那颗星赢回来吧~';medal='🥈';}
+  else if(stars===1){title='闯关成功！';msg='至少学会了一些认钟表的方法，再挑战一次可以做得更好！';medal='🥉';}
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resMsg').textContent=msg;
+  document.getElementById('medal').textContent=medal;
+  showScreen('result');
+}
+
+// ============ 彩屑 ============
+function confetti(){
+  const colors=['#f6ad55','#fc8181','#68d391','#63b3ed','#f687b3'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti';c.style.background=colors[i%colors.length];
+    c.style.left=(Math.random()*100)+'vw';c.style.top='-10px';
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    const dur=2000+Math.random()*1500;
+    const dx=(Math.random()-0.5)*200;
+    c.animate([
+      {transform:`translate(0,0) rotate(0deg)`,opacity:1},
+      {transform:`translate(${dx}px,100vh) rotate(${Math.random()*720}deg)`,opacity:0}
+    ],{duration:dur,easing:'cubic-bezier(.2,.6,.4,1)'});
+    setTimeout(()=>c.remove(),dur);
+  }
+}
+
+function resetAll(){
+  if(confirm('确定要重置所有关卡进度吗？')){
+    gameState={levels:{},total:{stars:0,score:0}};
+    save();
+    renderLevels();
+  }
+}
+
+// 启动
+renderLevels();
+</script>
+</body>
+</html>
