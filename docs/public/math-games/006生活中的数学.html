@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>生活中的数学——乐乐老师应用题闯关</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#fef9c3 0%,#fde68a 50%,#fcd34d 100%);min-height:100vh;overflow-x:hidden;position:relative}
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.container{max-width:900px;margin:0 auto;padding:16px;position:relative;z-index:1}
+/* 顶部返回按钮 */
+.top-back{position:fixed;top:12px;left:12px;z-index:100;background:rgba(255,255,255,.9);border:2px solid #f59e0b;color:#d97706;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 3px 10px rgba(245,158,11,.3);backdrop-filter:blur(6px);text-decoration:none;display:none}
+.top-back:hover{background:#fef3c7}
+.top-back.show{display:inline-block}
+/* 首页 */
+.home-screen{text-align:center;padding:30px 20px}
+.home-title{font-size:36px;font-weight:900;color:#92400e;text-shadow:2px 2px 0 #fde68a,4px 4px 10px rgba(0,0,0,.1);margin-bottom:8px}
+.home-sub{font-size:18px;color:#b45309;margin-bottom:10px}
+.teacher-say{background:rgba(255,255,255,.85);border-radius:20px;padding:20px;margin:20px auto;max-width:600px;border:3px solid #fbbf24;box-shadow:0 8px 25px rgba(245,158,11,.2);position:relative;text-align:left}
+.teacher-say::before{content:"👩‍🏫";position:absolute;top:-20px;left:20px;font-size:40px}
+.teacher-say p{font-size:16px;color:#78350f;line-height:1.8;margin-left:50px}
+.teacher-say .tip{margin-top:10px;font-size:14px;color:#92400e;background:#fef3c7;padding:8px 12px;border-radius:10px;margin-left:50px}
+.stats-bar{display:flex;justify-content:center;gap:20px;margin:20px 0;flex-wrap:wrap}
+.stat-card{background:rgba(255,255,255,.9);border-radius:16px;padding:12px 24px;border:2px solid #fbbf24;min-width:110px}
+.stat-val{font-size:28px;font-weight:900;color:#d97706}
+.stat-label{font-size:13px;color:#92400e}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:20px}
+.level-card{background:rgba(255,255,255,.95);border-radius:20px;padding:20px;border:3px solid #fbbf24;box-shadow:0 6px 20px rgba(245,158,11,.2);cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:left}
+.level-card:hover:not(.locked){transform:translateY(-4px);box-shadow:0 12px 30px rgba(245,158,11,.3);border-color:#f59e0b}
+.level-card.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.5)}
+.level-num{font-size:13px;color:#f59e0b;font-weight:700;margin-bottom:4px}
+.level-name{font-size:20px;font-weight:900;color:#78350f;margin-bottom:6px}
+.level-desc{font-size:13px;color:#a16207;line-height:1.5;margin-bottom:10px}
+.level-meta{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.level-stars{font-size:18px}
+.level-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:8px 18px;border-radius:20px;font-weight:700;font-size:14px;cursor:pointer}
+.level-card.locked .level-btn{background:#9ca3af}
+.best-score{position:absolute;top:12px;right:12px;background:#fef3c7;color:#d97706;font-size:12px;padding:4px 10px;border-radius:10px;font-weight:700}
+/* 游戏页 */
+.game-screen{display:none;padding-top:50px}
+.game-header{background:rgba(255,255,255,.9);border-radius:16px;padding:14px 20px;margin-bottom:16px;border:2px solid #fbbf24;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.level-title{font-size:20px;font-weight:900;color:#78350f}
+.progress-bar{flex:1;min-width:150px;height:12px;background:#fef3c7;border-radius:6px;overflow:hidden;margin:0 12px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:6px;transition:width .4s;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;color:#fff;font-size:10px;font-weight:700}
+.score-info{font-size:14px;color:#92400e;font-weight:700}
+/* 题目区 */
+.question-area{background:rgba(255,255,255,.95);border-radius:20px;padding:24px;border:3px solid #fbbf24;box-shadow:0 6px 20px rgba(245,158,11,.2);margin-bottom:16px}
+.teacher-hint{background:#fef3c7;border-radius:12px;padding:12px 16px;margin-bottom:16px;border-left:4px solid #f59e0b;font-size:15px;color:#78350f;line-height:1.6;display:flex;align-items:flex-start;gap:10px}
+.teacher-hint .ico{font-size:24px;flex-shrink:0}
+.q-text{font-size:20px;color:#1f2937;line-height:1.8;font-weight:600;margin-bottom:16px}
+.q-text em{font-style:normal;color:#d97706;font-weight:900;font-size:22px}
+/* SVG情景图 */
+.scene-svg{display:block;margin:0 auto 16px;background:#fff7ed;border-radius:16px;padding:10px;max-width:100%;border:2px dashed #fbbf24}
+.scene-svg text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}
+/* 算式填空 */
+.equation-box{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0;font-size:28px;font-weight:900;color:#1f2937}
+.eq-blank{width:60px;height:50px;border:3px dashed #f59e0b;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff7ed;font-size:28px;color:#d97706;min-width:60px}
+.eq-op{color:#f59e0b}
+/* 数字键盘 */
+.num-keypad{background:rgba(255,255,255,.9);border-radius:16px;padding:12px;border:2px solid #fbbf24;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:380px;margin:0 auto}
+.key{height:52px;border-radius:12px;border:2px solid #fbbf24;background:#fff;color:#78350f;font-size:22px;font-weight:900;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#fef3c7}
+.key:active{transform:scale(.95)}
+.key.op-key{background:#fef3c7;color:#d97706;font-size:20px}
+.key.del-key{background:#fee2e2;color:#dc2626;border-color:#fca5a5;font-size:16px}
+.key.ok-key{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:#10b981;font-size:18px;grid-column:span 1}
+.input-display{grid-column:span 5;height:52px;border-radius:12px;border:3px solid #fbbf24;background:#fff7ed;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#d97706;letter-spacing:2px}
+/* 反馈 */
+.feedback{text-align:center;padding:20px;border-radius:16px;margin:16px 0;font-size:22px;font-weight:900;display:none}
+.feedback.correct{background:#d1fae5;color:#065f46;border:3px solid #10b981;display:block}
+.feedback.wrong{background:#fee2e2;color:#991b1b;border:3px solid #ef4444;display:block}
+.next-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:14px 40px;border-radius:30px;font-size:18px;font-weight:900;cursor:pointer;display:none;margin:16px auto;box-shadow:0 4px 15px rgba(245,158,11,.4)}
+.next-btn:hover{transform:translateY(-2px)}
+.next-btn.show{display:block}
+/* 结果页 */
+.result-screen{display:none;text-align:center;padding:40px 20px}
+.result-title{font-size:36px;font-weight:900;color:#92400e;margin-bottom:20px}
+.result-stars{font-size:80px;margin:20px 0;letter-spacing:10px}
+.result-msg{font-size:20px;color:#78350f;margin:16px 0;line-height:1.8}
+.result-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.res-btn{padding:14px 28px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;border:none;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.res-btn.primary{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.res-btn.secondary{background:#fff;color:#d97706;border:2px solid #f59e0b}
+/* 彩屑 */
+.confetti{position:fixed;top:0;left:0;width:10px;height:10px;pointer-events:none;z-index:1000;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+/* 勋章 */
+.medal{width:120px;height:120px;margin:0 auto;background:radial-gradient(circle,#fbbf24,#d97706);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;box-shadow:0 0 30px rgba(245,158,11,.6);animation:medalPop .5s ease-out}
+@keyframes medalPop{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+/* 重置按钮 */
+.reset-btn{background:#fee2e2;color:#dc2626;border:2px solid #fca5a5;padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;margin-top:10px;font-weight:700}
+@media(max-width:600px){
+.home-title{font-size:26px}
+.q-text{font-size:17px}
+.equation-box{font-size:22px}
+.eq-blank{width:48px;height:42px;font-size:22px;min-width:48px}
+.key{height:48px;font-size:20px}
+.result-stars{font-size:60px}
+.scene-svg{padding:6px}
+}
+</style>
+</head>
+<body>
+<div class="stars-bg" id="starsBg"></div>
+<a href="学而思一年级数学思维游戏合集.html" class="top-back" id="topBack">← 合集</a>
+
+<!-- 首页 -->
+<div class="container">
+<div class="home-screen" id="homeScreen">
+<h1 class="home-title">🛒 生活中的数学</h1>
+<p class="home-sub">一年级暑期 · 第六讲 · 乐乐老师</p>
+<div class="teacher-say">
+<p>小朋友们好！我们学会了加减法，今天就要用它们来解决生活里的小问题啦！<br>
+<b>加法</b>：把两部分合起来求总数；<br>
+<b>减法</b>：从总数里拿走一部分求剩下的；<br>
+<b>连加连减</b>：按顺序一步步算，就像讲故事！</p>
+<div class="tip">🌟 小贴士：做应用题先读清楚"原来有多少、来了多少、走了多少"，再决定用加法还是减法哦~</div>
+</div>
+<div class="stats-bar">
+<div class="stat-card"><div class="stat-val" id="totalStars">0</div><div class="stat-label">总星星数 ⭐</div></div>
+<div class="stat-card"><div class="stat-val" id="totalScore">0</div><div class="stat-label">总积分 🎯</div></div>
+<div class="stat-card"><div class="stat-val" id="totalAcc">--%</div><div class="stat-label">总正确率 ✓</div></div>
+</div>
+<div class="level-grid" id="levelGrid"></div>
+<div style="margin-top:30px"><button class="reset-btn" onclick="resetProgress()">🔄 重置全部进度</button></div>
+</div>
+</div>
+
+<!-- 游戏页 -->
+<div class="container">
+<div class="game-screen" id="gameScreen">
+<div class="game-header">
+<div class="level-title" id="levelTitle"></div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="score-info">⭐ <span id="curScore">0</span> · 题 <span id="curQ">0</span>/<span id="totalQ">0</span></div>
+</div>
+<div class="question-area" id="questionArea"></div>
+<div class="feedback" id="feedback"></div>
+<button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一题 ➡️</button>
+</div>
+</div>
+
+<!-- 结果页 -->
+<div class="container">
+<div class="result-screen" id="resultScreen">
+<div class="medal" id="medalIcon">🏅</div>
+<h2 class="result-title" id="resultTitle"></h2>
+<div class="result-stars" id="resultStars"></div>
+<p class="result-msg" id="resultMsg"></p>
+<div class="result-btns">
+<button class="res-btn primary" onclick="nextLevel()">继续下一关 ➡️</button>
+<button class="res-btn secondary" onclick="retryLevel()">再玩一次 🔁</button>
+<button class="res-btn secondary" onclick="goHome()">返回首页 🏠</button>
+</div>
+</div>
+</div>
+
+<script>
+// 星空背景
+const bg=document.getElementById('starsBg');
+for(let i=0;i<50;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.width=s.style.height=(Math.random()*4+2)+'px';s.style.animationDelay=Math.random()*2+'s';bg.appendChild(s)}
+
+const STORE_KEY='math_game_006_progress_v1';
+const LEVEL_COUNT=7;
+let progress=JSON.parse(localStorage.getItem(STORE_KEY)||'{"stars":{},"scores":{},"totalScore":0,"totalStars":0,"totalRight":0,"totalQ":0}');
+
+// ===== 关卡题目 =====
+// type: 'eq' 算式填空(支持多个空) | 'num' 单个数字答案 | 'scene' SVG情境填空
+const levels=[
+{name:'🛒 看图列加法',desc:'看图写加法算式，把两部分合起来~',qs:[
+  // 题1：6支铅笔+7支铅笔=13支 (原拓展1)
+  {hint:'乐乐老师：看图数一数两部分各有多少，合起来用加法~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 120" width="100%" height="120">
+   <g transform="translate(10,30)">
+    ${[0,1,2,3,4,5].map(i=>`<rect x="${i*22}" y="${10+(i%2)*6}" width="8" height="60" rx="2" fill="#60a5fa" stroke="#1e40af" stroke-width="1.5"/><rect x="${i*22-2}" y="${6+(i%2)*6}" width="12" height="8" rx="2" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>`).join('')}
+   </g>
+   <text x="80" y="110" font-size="14" fill="#1e40af">左边6支铅笔</text>
+   <text x="30" y="25" font-size="30" fill="#10b981">+</text>
+   <g transform="translate(200,30)">
+    ${[0,1,2,3,4,5,6].map(i=>`<rect x="${i*20}" y="${5+(i%2)*8}" width="8" height="55" rx="2" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/><rect x="${i*20-2}" y="${1+(i%2)*8}" width="12" height="8" rx="2" fill="#86efac" stroke="#16a34a" stroke-width="1.5"/>`).join('')}
+   </g>
+   <text x="260" y="110" font-size="14" fill="#d97706">右边7支铅笔</text>
+   </svg>`,
+   text:'左边有 <em>6</em> 支铅笔，右边有 <em>7</em> 支铅笔，一共有多少支？',
+   eq:['6','+','7','=',13],answer:[13]},
+  // 题3：公交车8+9=17 (原拓展3)
+  {hint:'乐乐老师：车上原来有一些人，又上来一些人，求一共多少人，用加法！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 140" width="100%" height="140">
+   <rect x="60" y="40" width="200" height="70" rx="15" fill="#60a5fa" stroke="#1e40af" stroke-width="3"/>
+   <rect x="80" y="55" width="45" height="40" rx="5" fill="#bfdbfe"/><rect x="140" y="55" width="45" height="40" rx="5" fill="#bfdbfe"/><rect x="200" y="55" width="45" height="40" rx="5" fill="#bfdbfe"/>
+   <circle cx="100" cy="115" r="12" fill="#1f2937"/><circle cx="220" cy="115" r="12" fill="#1f2937"/>
+   <text x="280" y="80" font-size="40">🚌</text>
+   </svg>`,
+   text:'公交车上原来有 <em>8</em> 个人，后来又上来 <em>9</em> 个人，现在车上一共有多少人？',
+   eq:['8','+','9','=',null],answer:[17]},
+  // 题4：小白兔10+小灰兔20=30 (原拓展4)
+  {hint:'乐乐老师：小白兔和小灰兔一起拔萝卜，一共拔了多少，用加法！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 140" width="100%" height="140">
+   <text x="50" y="50" font-size="50">🐰</text><text x="30" y="100" font-size="14" fill="#be185d">拔了10个</text>
+   <text x="20" y="125" font-size="14" fill="#be185d">萝卜</text>
+   <g transform="translate(80,70)">${[0,1,2,3,4].map(i=>`<ellipse cx="${i*18}" cy="${5+(i%2)*3}" rx="7" ry="12" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/><path d="M${i*18-3} ${-7} Q${i*18} ${-15} ${i*18+3} ${-7}" fill="#22c55e" stroke="#16a34a" stroke-width="1"/>`).join('')}
+   <text x="190" y="50" font-size="50">🐇</text><text x="180" y="100" font-size="14" fill="#6b21a8">拔了20个</text>
+   <text x="180" y="125" font-size="14" fill="#6b21a8">萝卜</text>
+   <g transform="translate(230,70)">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<ellipse cx="${(i%5)*16}" cy="${Math.floor(i/5)*20+5}" rx="6" ry="10" fill="#a78bfa" stroke="#7c3aed" stroke-width="1.5"/>`).join('')}
+   </svg>`,
+   text:'小白兔拔了 <em>10</em> 个萝卜，小灰兔拔了 <em>20</em> 个萝卜，它们一共拔了多少个？',
+   eq:['10','+','20','=',null],answer:[30]},
+  // 题7：小朋友做花8+6=14 (原拓展7)
+  {hint:'乐乐老师：两个人分别做了几朵，问一共做了多少朵花，把两部分加起来~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <text x="50" y="50" font-size="40">👧</text><text x="30" y="90" font-size="13" fill="#be185d">我做了8朵</text>
+   <g transform="translate(100,30)">${[0,1,2,3].map(i=>`<circle cx="${i*18}" cy="0" r="8" fill="#f472b6"/><circle cx="${i*18+9}" cy="0" r="8" fill="#f472b6"/>`).join('')}</g>
+   <text x="220" y="50" font-size="40">👦</text><text x="200" y="90" font-size="13" fill="#1e40af">我做了6朵</text>
+   <g transform="translate(270,30)">${[0,1,2].map(i=>`<circle cx="${i*18}" cy="0" r="8" fill="#fde047"/><circle cx="${i*18+9}" cy="0" r="8" fill="#fde047"/>`).join('')}</g>
+   </svg>`,
+   text:'女孩做了 <em>8</em> 朵花，男孩做了 <em>6</em> 朵花，他们一共做了多少朵？',
+   eq:['8','+','6','=',null],answer:[14]},
+  // 题15：苹果树7+梨树9=16 (原拓展15)
+  {hint:'乐乐老师：两种果树一共有多少棵，就是把苹果树和梨树加起来~',
+   text:'果园里有苹果树 <em>7</em> 棵，梨树 <em>9</em> 棵，这两种果树一共有多少棵？',
+   eq:['7','+','9','=',null],answer:[16],noSvg:true},
+]},
+{name:'🍎 看图列减法',desc:'从总数里拿走一部分，求剩下多少~',qs:[
+  // 题2：14-8=6 14-6=8 (原拓展2)
+  {hint:'乐乐老师：一共有14个苹果，分成两部分，拿走一部分求另一部分用减法~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <g transform="translate(20,30)">${[0,1,2,3,4,5,6,7].map(i=>`<text x="${(i%4)*28}" y="${Math.floor(i/4)*35}" font-size="28">🍎</text>`).join('')}<text x="10" y="100" font-size="13" fill="#dc2626">左边8个</text></g>
+   <text x="160" y="70" font-size="40">❓</text>
+   <g transform="translate(210,30)">${[0,1,2,3,4,5].map(i=>`<text x="${(i%3)*28}" y="${Math.floor(i/3)*35}" font-size="28">🍏</text>`).join('')}<text x="10" y="100" font-size="13" fill="#16a34a">右边?个</text></g>
+   <text x="150" y="125" font-size="14" fill="#78350f">一共14个水果</text>
+   </svg>`,
+   text:'一共有 <em>14</em> 个水果，左边有 <em>8</em> 个红苹果，右边有多少个绿苹果？',
+   eq:['14','-','8','=',null],answer:[6]},
+  // 题5：11-4=7 (原拓展5)
+  {hint:'乐乐老师：总共有11个，划掉了4个（拿走了），求剩下多少，用减法！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 110" width="100%" height="110">
+   ${[0,1,2,3,4,5,6].map(i=>`<circle cx="${30+i*25}" cy="50" r="12" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>`).join('')}
+   ${[7,8,9,10].map(i=>`<circle cx="${30+i*25}" cy="50" r="12" fill="#fdba74" stroke="#ea580c" stroke-width="2" stroke-dasharray="3,3"/><line x1="${30+i*25-10}" y1="40" x2="${30+i*25+10}" y2="60" stroke="#dc2626" stroke-width="3"/><line x1="${30+i*25+10}" y1="40" x2="${30+i*25-10}" y2="60" stroke="#dc2626" stroke-width="3"/>`).join('')}
+   <text x="150" y="100" font-size="13" fill="#dc2626">划掉4个（拿走了）</text>
+   </svg>`,
+   text:'一共有 <em>11</em> 个橘子，拿走了 <em>4</em> 个，还剩多少个？',
+   eq:['11','-','4','=',null],answer:[7]},
+  // 题13：15-7=8 (原拓展13)
+  {hint:'乐乐老师：原来有15条鱼，小猫吃了7条，求还剩几条，用减法~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 120" width="100%" height="120">
+   <g>${[0,1,2,3,4,5,6,7].map(i=>`<text x="${20+i*25}" y="50" font-size="26">🐟</text>`).join('')}</g>
+   <text x="20" y="90" font-size="14" fill="#78350f">原来15条，吃了7条</text>
+   <text x="250" y="50" font-size="35">😺</text>
+   </svg>`,
+   text:'盘子里原来有 <em>15</em> 条小鱼，小猫吃了 <em>7</em> 条，还剩几条？',
+   eq:['15','-','7','=',null],answer:[8]},
+  // 题6(2)：9-6=3 (原拓展6(2)比少)
+  {hint:'乐乐老师：谁比谁少几个，用大数减小数~',
+   text:'小明吃了 <em>9</em> 个桃子，小刚比小明少吃了 <em>6</em> 个，小刚吃了多少个？',
+   eq:['9','-','6','=',null],answer:[3],noSvg:true},
+  // 例4(2) 14-4=10栽花
+  {hint:'乐乐老师：一共要栽14棵花，还有4棵没栽，已经栽了多少棵？总数减没栽的=已栽的！',
+   text:'一共要栽 <em>14</em> 棵花，还有 <em>4</em> 棵没有栽，已经栽了多少棵？',
+   eq:['14','-','4','=',null],answer:[10],noSvg:true},
+]},
+{name:'🚌 多几少几',desc:'比多比少问题，求多的用加，求少的用减~',qs:[
+  // 题6(1)：5+8=13 (小红比小丽多8个)
+  {hint:'乐乐老师：小红比小丽多吃8个，说明小红吃得更多，求多的那个用加法！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 120" width="100%" height="120">
+   <text x="40" y="55" font-size="35">👧</text><text x="20" y="95" font-size="13" fill="#be185d">小丽吃了5个🍑</text>
+   <g>${[0,1,2,3,4].map(i=>`<text x="${90+i*20}" y="55" font-size="20">🍑</text>`).join('')}</g>
+   <text x="220" y="55" font-size="35">👩</text><text x="200" y="95" font-size="13" fill="#1e40af">小红比小丽多8个</text>
+   <text x="200" y="115" font-size="13" fill="#1e40af">小红吃了？个</text>
+   </svg>`,
+   text:'小丽吃了 <em>5</em> 个桃子，小红比小丽多吃了 <em>8</em> 个，小红吃了多少个？',
+   eq:['5','+','8','=',null],answer:[13]},
+  // 拓展1(1)小明折飞机
+  {hint:'乐乐老师：小明折的比乐乐少3架，求少的用减法！',
+   text:'乐乐老师折了 <em>12</em> 架纸飞机，小明比乐乐老师少折 <em>3</em> 架，小明折了多少架？',
+   eq:['12','-','3','=',null],answer:[9],noSvg:true},
+  // 拓展1(2)小芳折飞机
+  {hint:'乐乐老师：小芳比小明多折4架，先算出小明的，再算小芳！',
+   text:'小明折了 <em>9</em> 架飞机（上一题答案），小芳比小明多折 <em>4</em> 架，小芳折了多少架？',
+   eq:['9','+','4','=',null],answer:[13],noSvg:true},
+  // 拓展1(3)三人一共
+  {hint:'乐乐老师：三个人一共折了多少，把三个数加起来！乐乐12 + 小明9 + 小芳13',
+   text:'乐乐老师折了12架，小明折了9架，小芳折了13架，他们三人一共折了多少架？',
+   eq:['12','+','9','+','13','=',null],answer:[34],noSvg:true},
+]},
+{name:'🐾 连减小能手',desc:'游走、吃掉、飞走…一步步减下去~',qs:[
+  // 题9：9-2-4=3鸭子
+  {hint:'乐乐老师：原来有9只鸭子，先游走2只，又游走4只，一步一步减！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <path d="M0 80 Q100 60 200 80 T400 80 L400 130 L0 130 Z" fill="#93c5fd"/>
+   <g>${[0,1,2].map(i=>`<text x="${30+i*30}" y="75" font-size="26">🦆</text>`).join('')}</g>
+   <text x="150" y="50" font-size="20">💨</text><g>${[0,1].map(i=>`<text x="${180+i*25}" y="45" font-size="22">🦆</text>`).join('')}</g>
+   <text x="280" y="50" font-size="20">💨</text><g>${[0,1,2,3].map(i=>`<text x="${310+i*20}" y="45" font-size="22">🦆</text>`).join('')}</g>
+   <text x="140" y="120" font-size="13" fill="#1e40af">原来9只→游走2只→又游走4只</text>
+   </svg>`,
+   text:'原来岸上有 <em>9</em> 只小鸭子，先游走了 <em>2</em> 只，又游走了 <em>4</em> 只，现在岸上还有几只？',
+   eq:['9','-','2','-','4','=',null],answer:[3]},
+  // 题8：12-7+5=10小猫钓鱼（加减混合放到下一关，这里放纯连减）
+  // 换成例4(1)：11-5=6卖兔子（单步）放在这关做热身
+  {hint:'乐乐老师：原来11只兔子，卖出去5只，剩下多少，用减法！',
+   text:'原来有 <em>11</em> 只兔子，卖出去了 <em>5</em> 只，还剩下几只没卖出去？',
+   eq:['11','-','5','=',null],answer:[6],noSvg:true},
+  // 题11：17-9=8鸟飞走（两次飞走多少只=总数-剩下）
+  {hint:'乐乐老师：总共有17只鸟，还剩9只，两次一共飞走了多少只？总数减剩下的就是飞走的！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <line x1="100" y1="30" x2="300" y2="30" stroke="#78350f" stroke-width="4"/>
+   <g>${[0,1,2,3,4,5,6,7,8].map(i=>`<text x="${110+i*20}" y="55" font-size="22">🐦</text>`).join('')}</g>
+   <text x="50" y="60" font-size="24">💨</text><text x="330" y="60" font-size="24">💨</text>
+   <text x="100" y="110" font-size="14" fill="#dc2626">原来17只，现在还剩9只</text>
+   <text x="120" y="126" font-size="14" fill="#dc2626">两次一共飞走了？只</text>
+   </svg>`,
+   text:'电线杆上原来有 <em>17</em> 只鸟，飞走两次后还剩 <em>9</em> 只，两次一共飞走了多少只？',
+   eq:['17','-','9','=',null],answer:[8]},
+]},
+{name:'🎣 加减混合故事',desc:'先来了又走了，先吃了又钓了，按顺序算~',qs:[
+  // 题8：12-7+5=10小猫钓鱼
+  {hint:'乐乐老师：先钓了12条→吃了7条→又钓了5条，先减后加按顺序算！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 140" width="100%" height="140">
+   <text x="20" y="50" font-size="40">🐱</text>
+   <text x="80" y="50" font-size="20">🎣</text>
+   <text x="60" y="80" font-size="13" fill="#1e40af">钓了12条</text>
+   <text x="150" y="55" font-size="22">➖7🍽️</text>
+   <text x="140" y="85" font-size="13" fill="#dc2626">吃了7条</text>
+   <text x="240" y="55" font-size="22">➕5🎣</text>
+   <text x="225" y="85" font-size="13" fill="#16a34a">又钓了5条</text>
+   <text x="330" y="55" font-size="28">❓</text>
+   </svg>`,
+   text:'小猫去钓鱼，钓了 <em>12</em> 条，吃了 <em>7</em> 条，又钓了 <em>5</em> 条，小猫现在有多少条鱼？',
+   eq:['12','-','7','+','5','=',null],answer:[10]},
+  // 题10：13-5+3=11公交车
+  {hint:'乐乐老师：车上原来13人，下去5人（减），上来3人（加），按顺序算！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <rect x="100" y="30" width="200" height="70" rx="15" fill="#fbbf24" stroke="#d97706" stroke-width="3"/>
+   <rect x="120" y="45" width="45" height="40" rx="5" fill="#fef3c7"/><rect x="180" y="45" width="45" height="40" rx="5" fill="#fef3c7"/><rect x="240" y="45" width="45" height="40" rx="5" fill="#fef3c7"/>
+   <circle cx="140" cy="105" r="12" fill="#1f2937"/><circle cx="260" cy="105" r="12" fill="#1f2937"/>
+   <text x="50" y="70" font-size="20">⬇️5人</text><text x="320" y="70" font-size="20">⬆️3人</text>
+   </svg>`,
+   text:'公交车上原来有 <em>13</em> 人，到站后下去了 <em>5</em> 人，又上来了 <em>3</em> 人，现在车上有多少人？',
+   eq:['13','-','5','+','3','=',null],answer:[11]},
+  // 题16：10+9-3=16操场小朋友
+  {hint:'乐乐老师：原来10人→来了9人（加）→走了3人（减），按顺序算~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <g>${[0,1,2,3,4].map(i=>`<text x="${20+i*25}" y="60" font-size="25">🧒</text>`).join('')}</g>
+   <text x="160" y="60" font-size="20">➕</text>
+   <g>${[0,1,2,3,4,5,6,7,8].map(i=>`<text x="${190+i*20}" y="60" font-size="22">👧</text>`).join('')}</g>
+   <text x="360" y="60" font-size="20">➖3</text>
+   </svg>`,
+   text:'操场上原来有 <em>10</em> 个小朋友玩游戏，来了 <em>9</em> 个小朋友，又有 <em>3</em> 个小朋友离开了，现在有多少个小朋友？',
+   eq:['10','+','9','-','3','=',null],answer:[16]},
+]},
+{name:'🧠 聪明小脑筋',desc:'排队、老鹰捉小鸡，要仔细想清楚哪些人要减去哦~',qs:[
+  // 拓展2：12-3-1=8排队问题
+  {hint:'乐乐老师：排队时别忘了减去"小明自己"！前面的人 = 总数 - 后面的 - 小明自己~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 120" width="100%" height="120">
+   <g>${[0,1,2,3,4,5,6,7].map(i=>`<text x="${20+i*28}" y="60" font-size="24">🙂</text>`).join('')}</g>
+   <text x="${20+8*28}" y="60" font-size="28" fill="#dc2626">🤠</text>
+   <g>${[0,1,2].map(i=>`<text x="${20+9*28+i*28}" y="60" font-size="24">🙂</text>`).join('')}</g>
+   <text x="${20+8*28-5}" y="100" font-size="12" fill="#dc2626">小明</text>
+   <text x="20" y="115" font-size="12" fill="#78350f">前面?人</text>
+   <text x="${20+9*28}" y="115" font-size="12" fill="#78350f">后面3人</text>
+   <text x="180" y="25" font-size="14" fill="#1e40af">一共12个同学</text>
+   </svg>`.replace(/\$\{20\+8\*28\}/g,20+8*28).replace(/\$\{20\+9\*28\}/g,20+9*28),
+   text:'<em>12</em> 个同学排成一队，小明后面有 <em>3</em> 个同学，他前面有几个同学？（别忘了减去小明自己哦！）',
+   eq:['12','-','3','-','1','=',null],answer:[8]},
+  // 题18：13-8-1-1=3老鹰捉小鸡
+  {hint:'乐乐老师：老鹰捉小鸡游戏里，有1只老鹰和1只鸡妈妈，它们不是小鸡！剩下的才是小鸡~',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <text x="30" y="60" font-size="30">🦅</text>
+   <text x="70" y="60" font-size="30">🐔</text>
+   <g>${[0,1,2].map(i=>`<text x="${110+i*28}" y="60" font-size="24">🐥</text>`).join('')}</g>
+   <text x="200" y="60" font-size="20">➖ 8只被捉</text>
+   <text x="60" y="110" font-size="13" fill="#dc2626">1老鹰+1鸡妈妈不是小鸡！</text>
+   <text x="60" y="125" font-size="13" fill="#dc2626">总人数13-1老鹰-1鸡妈妈-8只被捉</text>
+   </svg>`,
+   text:'有 <em>13</em> 名同学在玩老鹰捉小鸡，已经捉住了 <em>8</em> 只小鸡，还有几只小鸡没被捉住？（提示：减老鹰、减鸡妈妈，再减被捉住的小鸡）',
+   eq:['13','-','8','-','1','-','1','=',null],answer:[3]},
+  // 例6：15+7=22原来共几只
+  {hint:'乐乐老师：问"原来共有几只"，就把原来的白兔子和灰兔子加起来，后面跑来跑走的不用算！',
+   text:'草地上原来有 <em>15</em> 只白兔子和 <em>7</em> 只灰兔子，后来又跑来了4只灰兔子，跑走了5只白兔子。草地上原来共有几只兔子？',
+   eq:['15','+','7','=',null],answer:[22],noSvg:true},
+  // 题17：6+3-1+2=10小朋友植树
+  {hint:'乐乐老师：这题分三步——原来6人+来3人-走1人+他的2个朋友，一步一步算！',
+   svg:`<svg class="scene-svg" viewBox="0 0 400 130" width="100%" height="130">
+   <text x="20" y="50" font-size="40">🌳</text>
+   <text x="10" y="80" font-size="12" fill="#16a34a">6人植树</text>
+   <text x="70" y="60" font-size="18">➕3人帮忙</text>
+   <text x="170" y="60" font-size="18">➖1人走了</text>
+   <text x="270" y="60" font-size="18">➕他的2个朋友</text>
+   <text x="370" y="60" font-size="20">❓</text>
+   </svg>`,
+   text:'有 <em>6</em> 个小朋友在植树，来了 <em>3</em> 个小朋友帮忙，中间有 <em>1</em> 个小朋友走了，但他叫来了 <em>2</em> 个朋友帮忙，现在有几个小朋友在植树？',
+   eq:['6','+','3','-','1','+','2','=',null],answer:[10]},
+]},
+];
+
+// 首页渲染
+function renderHome(){
+  document.getElementById('totalStars').textContent=progress.totalStars;
+  document.getElementById('totalScore').textContent=progress.totalScore;
+  document.getElementById('totalAcc').textContent=progress.totalQ?Math.round(progress.totalRight/progress.totalQ*100)+'%':'--%';
+  const grid=document.getElementById('levelGrid');
+  grid.innerHTML='';
+  let unlocked=true;
+  levels.forEach((lv,i)=>{
+    const stars=progress.stars[i]||0;
+    const best=progress.scores[i]||0;
+    const card=document.createElement('div');
+    card.className='level-card'+(unlocked?'':' locked');
+    card.innerHTML=`
+      <div class="level-num">第${i+1}关</div>
+      <div class="level-name">${lv.name}</div>
+      <div class="level-desc">${lv.desc}</div>
+      ${best?`<div class="best-score">🏆 ${best}分</div>`:''}
+      <div class="level-meta">
+        <div class="level-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+        <button class="level-btn">${unlocked?'开始挑战':'🔒 已锁定'}</button>
+      </div>`;
+    if(unlocked) card.onclick=()=>startLevel(i);
+    grid.appendChild(card);
+    if(stars<1) unlocked=false;
+  });
+}
+
+let curLevel=0,curQIdx=0,curAnswers=[],curInput='',curScore=0,curRight=0;
+
+function startLevel(idx){
+  curLevel=idx;curQIdx=0;curScore=0;curRight=0;
+  document.getElementById('homeScreen').style.display='none';
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  document.getElementById('topBack').classList.add('show');
+  document.getElementById('levelTitle').textContent='第'+(idx+1)+'关 · '+levels[idx].name;
+  document.getElementById('totalQ').textContent=levels[idx].qs.length;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q=levels[curLevel].qs[curQIdx];
+  curAnswers=q.answer.slice();
+  curInput='';
+  document.getElementById('curQ').textContent=curQIdx+1;
+  document.getElementById('curScore').textContent=curScore;
+  document.getElementById('progressFill').style.width=((curQIdx)/levels[curLevel].qs.length*100)+'%';
+  document.getElementById('feedback').style.display='none';
+  document.getElementById('nextBtn').classList.remove('show');
+  const qa=document.getElementById('questionArea');
+  // 构建
+  let svgHtml=q.noSvg?'':(q.svg||'');
+  // 算式
+  let eqHtml='<div class="equation-box">';
+  let blankIdx=0;
+  q.eq.forEach(tok=>{
+    if(tok===null){
+      eqHtml+=`<span class="eq-blank" data-blank="${blankIdx}">?</span>`;
+      blankIdx++;
+    }else if(typeof tok==='string'){
+      eqHtml+=`<span class="eq-op">${tok}</span>`;
+    }else{
+      eqHtml+=`<span>${tok}</span>`;
+    }
+  });
+  eqHtml+='</div>';
+  qa.innerHTML=`
+    <div class="teacher-hint"><span class="ico">👩‍🏫</span><span>${q.hint}</span></div>
+    ${svgHtml}
+    <div class="q-text">${q.text}</div>
+    ${eqHtml}
+    <div class="num-keypad" id="keypad">
+      <div class="input-display" id="inputDisp">请输入答案</div>
+      ${[1,2,3,'←',4,5,6,'C',7,8,9,'✓',0].map(k=>{
+        let cls='key';
+        if(k==='←')cls+=' del-key';
+        else if(k==='C')cls+=' del-key';
+        else if(k==='✓')cls+=' ok-key';
+        return `<button class="${cls}" data-k="${k}">${k}</button>`;
+      }).join('')}
+    </div>`;
+  // 键盘绑定
+  qa.querySelectorAll('.key').forEach(b=>{
+    b.onclick=()=>handleKey(b.dataset.k);
+  });
+}
+
+function handleKey(k){
+  if(k==='C'){curInput='';}
+  else if(k==='←'){curInput=curInput.slice(0,-1);}
+  else if(k==='✓'){submitAnswer();return;}
+  else {if(curInput.length<4)curInput+=k;}
+  document.getElementById('inputDisp').textContent=curInput||'请输入答案';
+  document.getElementById('inputDisp').style.color=curInput?'#d97706':'#d9770680';
+}
+
+// 键盘支持
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('gameScreen').style.display!=='block')return;
+  if(/\d/.test(e.key))handleKey(e.key);
+  else if(e.key==='Backspace')handleKey('←');
+  else if(e.key==='Enter'){
+    if(document.getElementById('nextBtn').classList.contains('show'))nextQuestion();
+    else handleKey('✓');
+  }else if(e.key==='Escape')handleKey('C');
+});
+
+function submitAnswer(){
+  if(!curInput){shake();return;}
+  const val=parseInt(curInput,10);
+  const correct=(val===curAnswers[0]); // 单空题型，逐题判断
+  const fb=document.getElementById('feedback');
+  if(correct){
+    curRight++;curScore+=10;
+    fb.className='feedback correct';
+    fb.innerHTML='🎉 答对啦！+10分 真棒！';
+    document.getElementById('curScore').textContent=curScore;
+    celebrate();
+    // 填到空里
+    const blank=document.querySelector('.eq-blank');
+    if(blank){blank.textContent=val;blank.style.color='#10b981';blank.style.borderColor='#10b981'}
+  }else{
+    fb.className='feedback wrong';
+    fb.innerHTML=`😅 不对哦~ 正确答案是 <b>${curAnswers[0]}</b>，再接再厉！`;
+    const blank=document.querySelector('.eq-blank');
+    if(blank){blank.textContent=curAnswers[0];blank.style.color='#dc2626';blank.style.borderColor='#dc2626'}
+  }
+  // 禁用键盘
+  document.querySelectorAll('.key').forEach(b=>b.disabled=true);
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent=(curQIdx===levels[curLevel].qs.length-1)?'看结果 🏆':'下一题 ➡️';
+}
+
+function shake(){
+  const k=document.getElementById('keypad');
+  k.style.animation='shake .3s';
+  setTimeout(()=>k.style.animation='',300);
+}
+// 添加shake动画
+const st=document.createElement('style');st.textContent='@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}';document.head.appendChild(st);
+
+function nextQuestion(){
+  curQIdx++;
+  if(curQIdx>=levels[curLevel].qs.length){showResult();return;}
+  showQuestion();
+}
+
+function showResult(){
+  document.getElementById('gameScreen').style.display='none';
+  document.getElementById('resultScreen').style.display='block';
+  const total=levels[curLevel].qs.length;
+  const rate=curRight/total;
+  let stars=rate>=1?3:rate>=0.75?2:rate>=0.6?1:0;
+  if(!progress.stars[curLevel]||stars>progress.stars[curLevel]){
+    progress.stars[curLevel]=stars;
+  }
+  if(!progress.scores[curLevel]||curScore>progress.scores[curLevel]){
+    const oldScore=progress.scores[curLevel]||0;
+    progress.scores[curLevel]=curScore;
+    progress.totalScore+=(curScore-oldScore);
+  }
+  // 全局累计（只记录最高一次）
+  // 这里简单做法：每关首次完成计入
+  if(!progress._finished||!progress._finished[curLevel]){
+    progress._finished=progress._finished||{};
+    progress._finished[curLevel]=true;
+    progress.totalStars+=stars;
+    progress.totalRight+=curRight;
+    progress.totalQ+=total;
+  }else{
+    // 更新星数差值
+    // 简化处理
+  }
+  localStorage.setItem(STORE_KEY,JSON.stringify(progress));
+  
+  document.getElementById('resultTitle').textContent=stars>=3?'完美通关！':stars>=2?'做得不错！':stars>=1?'继续加油！':'别灰心，再试一次！';
+  document.getElementById('resultStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('medalIcon').textContent=stars>=3?'🏆':stars>=2?'🥈':stars>=1?'🥉':'📚';
+  document.getElementById('resultMsg').innerHTML=`
+    第 ${curLevel+1} 关《${levels[curLevel].name}》挑战完成！<br>
+    答对 <b style="color:#10b981">${curRight}</b>/${total} 题 · 获得 <b style="color:#d97706">${curScore}</b> 分<br>
+    ${stars>=3?'🌟 太厉害了，你是"生活小数学家"！':stars>=2?'👍 很棒，生活里的数学问题你都能解决了！':stars>=1?'💪 拿到1颗星，可以去下一关啦，多练几次会更棒！':'加油~再玩一次一定可以的！'}
+  `;
+  if(stars===3)bigCelebrate();
+}
+
+function nextLevel(){
+  if(curLevel+1<levels.length)startLevel(curLevel+1);
+  else goHome();
+}
+function retryLevel(){startLevel(curLevel);}
+function goHome(){
+  document.getElementById('gameScreen').style.display='none';
+  document.getElementById('resultScreen').style.display='none';
+  document.getElementById('homeScreen').style.display='block';
+  document.getElementById('topBack').classList.remove('show');
+  renderHome();
+}
+
+function resetProgress(){
+  if(confirm('确定要重置全部进度吗？所有星星和积分都会清除哦~')){
+    progress={stars:{},scores:{},totalScore:0,totalStars:0,totalRight:0,totalQ:0,_finished:{}};
+    localStorage.setItem(STORE_KEY,JSON.stringify(progress));
+    renderHome();
+  }
+}
+
+// 庆祝动画
+function celebrate(){
+  const colors=['#fbbf24','#ef4444','#10b981','#3b82f6','#ec4899','#8b5cf6'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'%';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration=(Math.random()*1+1)+'s';
+    c.style.animationDelay=Math.random()*.3+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2500);
+  }
+}
+function bigCelebrate(){
+  for(let k=0;k<3;k++)setTimeout(celebrate,k*400);
+}
+
+// 初始化
+renderHome();
+</script>
+</body>
+</html>

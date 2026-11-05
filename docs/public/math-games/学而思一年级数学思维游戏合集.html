@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>一年级数学思维游戏合集</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);min-height:100vh;overflow-x:hidden;position:relative}
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.planet{position:absolute;border-radius:50%;animation:float 8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.container{max-width:900px;margin:0 auto;padding:20px 16px;position:relative;z-index:1}
+.header{text-align:center;padding:30px 0 20px}
+.header h1{font-size:38px;color:#fff;text-shadow:3px 3px 0 #5b6abf,6px 6px 20px rgba(0,0,0,.3);margin-bottom:12px;letter-spacing:2px}
+.header .subtitle{font-size:16px;color:#fff;background:rgba(255,255,255,.25);padding:8px 22px;border-radius:30px;display:inline-block;backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.3)}
+.teacher-banner{background:rgba(255,255,255,.95);border-radius:24px;padding:20px;margin:20px 0;display:flex;align-items:center;gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ffd89b,#ff9a9e);display:flex;align-items:center;justify-content:center;font-size:42px;flex-shrink:0;box-shadow:0 6px 16px rgba(255,154,158,.4)}
+.welcome{flex:1;font-size:16px;line-height:1.7;color:#444}
+.welcome b{color:#e85d75}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat-card{background:rgba(255,255,255,.95);border-radius:20px;padding:18px 12px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.stat-num{font-size:32px;font-weight:bold;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:13px;color:#888;margin-top:4px}
+.section-title{text-align:center;color:#fff;font-size:22px;font-weight:bold;margin:24px 0 16px;text-shadow:2px 2px 4px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;justify-content:center}
+.section-title::before,.section-title::after{content:'';height:2px;background:rgba(255,255,255,.4);width:40px;border-radius:1px}
+.games-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.game-card{background:rgba(255,255,255,.97);border-radius:24px;padding:22px 18px;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(0,0,0,.12);position:relative;overflow:hidden;border:3px solid transparent}
+.game-card:hover{transform:translateY(-6px);box-shadow:0 14px 32px rgba(0,0,0,.2);border-color:rgba(255,255,255,.8)}
+.game-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px}
+.game-card.c1::before{background:linear-gradient(90deg,#43cea2,#185a9d)}
+.game-card.c2::before{background:linear-gradient(90deg,#f2994a,#f2c94c)}
+.game-card.c3::before{background:linear-gradient(90deg,#ff6b6b,#ee5a6f)}
+.game-card.c4::before{background:linear-gradient(90deg,#667eea,#764ba2)}
+.game-card.c5::before{background:linear-gradient(90deg,#f093fb,#f5576c)}
+.game-card.c6::before{background:linear-gradient(90deg,#ffd86f,#fc6262)}
+.game-card.c7::before{background:linear-gradient(90deg,#56ab2f,#a8e063)}
+.game-card.c8::before{background:linear-gradient(90deg,#f7971e,#ffd200)}
+.game-card.c9::before{background:linear-gradient(90deg,#ff9a9e,#fecfef)}
+.game-card.c10::before{background:linear-gradient(90deg,#a18cd1,#fbc2eb)}
+.game-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.game-icon{font-size:48px;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.15))}
+.game-num{position:absolute;top:14px;right:16px;font-size:46px;font-weight:900;color:rgba(0,0,0,.06);line-height:1}
+.game-name{font-size:18px;font-weight:bold;color:#333;line-height:1.4}
+.game-desc{font-size:13px;color:#777;margin:8px 0 12px;line-height:1.6;min-height:40px}
+.game-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.stars{font-size:17px;color:#f5a623;letter-spacing:2px}
+.play-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:8px 18px;border-radius:20px;font-size:14px;font-weight:bold;cursor:pointer}
+.game-card.locked{opacity:.5;pointer-events:none}
+.game-card.locked .lock-overlay{position:absolute;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:48px;border-radius:24px;z-index:2}
+.tip-box{background:rgba(255,255,255,.15);border-radius:16px;padding:16px;margin-top:24px;color:#fff;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);font-size:14px;line-height:1.7;text-align:center}
+.tip-box b{color:#ffd89b}
+.reset-btn{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.4);padding:8px 22px;border-radius:20px;font-size:14px;cursor:pointer;margin-top:12px;display:block;margin-left:auto;margin-right:auto}
+.game-frame-wrap{position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column}
+.game-frame-wrap.active{display:flex}
+.frame-bar{background:linear-gradient(90deg,#667eea,#764ba2);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.frame-bar .title{font-size:16px;font-weight:bold}
+.close-frame{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.3);padding:6px 16px;border-radius:16px;font-size:14px;cursor:pointer;font-weight:bold}
+.game-frame{flex:1;width:100%;border:none;background:#fff}
+@media(max-width:600px){
+  .header h1{font-size:28px}
+  .games-grid{grid-template-columns:1fr;gap:14px}
+  .stat-row{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat-num{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="container" id="homeView">
+  <div class="header">
+    <h1>🚀 一年级数学思维大冒险</h1>
+    <div class="subtitle">学而思暑期思维游戏合集 · 乐乐老师陪你学</div>
+  </div>
+  <div class="teacher-banner">
+    <div class="avatar">👩‍🏫</div>
+    <div class="welcome">
+      小朋友你好！我是<b>乐乐老师</b>~ 这里有很多好玩的数学游戏，一边闯关一边学，星星会记录你的进步哦！点击卡片开始冒险吧！✨
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num" id="allStars">0</div><div class="stat-label">⭐ 总星星数</div></div>
+    <div class="stat-card"><div class="stat-num" id="allGames">0/9</div><div class="stat-label">🎮 已通关</div></div>
+    <div class="stat-card"><div class="stat-num" id="allScore">0</div><div class="stat-label">🏆 总积分</div></div>
+  </div>
+  <div class="section-title">🎮 游戏关卡</div>
+  <div class="games-grid" id="gamesGrid"></div>
+  <div class="tip-box">
+    💡 <b>家长小贴士：</b>孩子每次闯关的星星和积分都会自动保存在本地浏览器中，返回合集首页即可看到所有学习进度。每关全部答对可得<b>3颗星</b>，鼓励孩子反复挑战拿满星哦！
+  </div>
+  <button class="reset-btn" onclick="resetAll()">🔄 重置全部进度</button>
+</div>
+
+<div class="game-frame-wrap" id="frameWrap">
+  <div class="frame-bar">
+    <div class="title" id="frameTitle">游戏</div>
+    <button class="close-frame" onclick="closeFrame()">← 返回合集</button>
+  </div>
+  <iframe class="game-frame" id="gameFrame" src=""></iframe>
+</div>
+
+<script>
+const GAMES=[
+  {file:'001比一比大冒险.html',name:'比一比大冒险',icon:'📏',color:'c1',desc:'比长短、比高矮、比轻重、比路径，20道经典比较思维题',key:'compare'},
+  {file:'002图像的折叠.html',name:'图像的折叠',icon:'📐',color:'c2',desc:'认识图形、数图形、折纸分割，培养图形空间想象力',key:'fold'},
+  {file:'003我会算一算-加法.html',name:'我会算一算——加法',icon:'🧮',color:'c3',desc:'凑十法、数射线、连加巧算、等式平衡，让加法算得又快又准',key:'add'},
+  {file:'004数学活动.html',name:'数学活动',icon:'🧪',color:'c4',desc:'水杯石头、糖水甜度、小船吃水、重量守恒，生活中的数学发现',key:'math4'},
+  {file:'005我会算一算-减法.html',name:'我会算一算——减法',icon:'➖',color:'c5',desc:'破十法、小猫钓鱼、小狗走迷宫、开火车、一分钟口算挑战',key:'sub'},
+  {file:'006生活中的数学.html',name:'生活中的数学',icon:'🛒',color:'c6',desc:'看图列式、比多比少、连加连减、排队问题，用加减法解决生活小问题',key:'life'},
+  {file:'007钟面上的数学.html',name:'钟面上的数学',icon:'⏰',color:'c7',desc:'认识钟面、认几时整/几时半/几时几分，动手拖指针画钟表、算经过时间',key:'clock'},
+  {file:'008统计初步.html',name:'统计初步',icon:'📊',color:'c8',desc:'数动物/图形/车辆/花朵，填统计表，点格子涂条形图，做小小统计家',key:'stat'},
+  {file:'009趣题巧解.html',name:'趣题巧解',icon:'🤔',color:'c9',desc:'脑筋急转弯、锯木头、蜗牛爬井、年龄差、剪角、空瓶换汽水，开动小脑筋',key:'quqiao'}
+];
+
+function readProgress(key){
+  const keyMap={
+    compare:'compare_adventure_save',
+    fold:'foldGame',
+    add:'mj-add-lele',
+    math4:'mathGame4_progress',
+    sub:'sub_progress_v1',
+    life:'math_game_006_progress_v1',
+    clock:'zhongmian_game_v1',
+    stat:'tj_stat_progress',
+    quqiao:'quqiaojie_save_v1'
+  };
+  try{
+    const raw=localStorage.getItem(keyMap[key]);
+    if(!raw)return {};
+    const d=JSON.parse(raw);
+    // 归一化
+    if(key==='compare') return {stars:(d.levelStars||[]).reduce((a,b)=>a+b,0),score:d.totalScore||0,cleared:(d.levelStars||[]).some(s=>s>=1)};
+    if(key==='fold')    return {stars:(d.levelStars||[]).reduce((a,b)=>a+b,0),score:d.totalScore||0,cleared:(d.levelStars||[]).some(s=>s>=1)};
+    if(key==='add')     return {stars:(d.levelStars||[]).reduce((a,b)=>a+b,0),score:d.totalScore||0,cleared:(d.levelStars||[]).some(s=>s>=1)};
+    if(key==='math4')   return {stars:(d.levelStars||[]).reduce((a,b)=>a+b,0),score:d.totalScore||0,cleared:(d.unlockedLevel||0)>1||(d.levelStars||[]).some(s=>s>=1)};
+    if(key==='sub')     return {stars:d.stars||0,score:d.score||0,cleared:(d.levelStars||[]).some(s=>s>=1)};
+    if(key==='life') {
+      // life游戏: stars是对象{levelIdx:stars}
+      const s=Object.values(d.stars||{}).reduce((a,b)=>a+b,0);
+      return {stars:s,score:d.totalScore||0,cleared:Object.keys(d.stars||{}).some(k=>d.stars[k]>=1)};
+    }
+    if(key==='clock') {
+      const levels=d.levels||{};
+      const s=Object.values(levels).reduce((a,b)=>a+(b.stars||0),0);
+      const sc=Object.values(levels).reduce((a,b)=>a+(b.score||0),0);
+      return {stars:s,score:sc,cleared:Object.keys(levels).length>0};
+    }
+    if(key==='stat') {
+      const s=Object.values(d).reduce((a,b)=>a+(b.stars||0),0);
+      const sc=Object.values(d).reduce((a,b)=>a+(b.score||0),0);
+      return {stars:s,score:sc,cleared:Object.keys(d).some(k=>d[k].stars>=1)};
+    }
+    if(key==='quqiao') {
+      const levels=d.levels||{};
+      const s=Object.values(levels).reduce((a,b)=>a+(b.stars||0),0);
+      const sc=Object.values(levels).reduce((a,b)=>a+(b.score||0),0);
+      return {stars:s,score:sc,cleared:Object.keys(levels).length>0};
+    }
+    return d;
+  }catch(e){return {};}
+}
+
+function getStars(p){return p.stars||0;}
+function getScore(p){return p.score||0;}
+function isCleared(p){return p.cleared||false;}
+
+// 星空背景
+(function(){
+  const bg=document.getElementById('starsBg');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*3+1;
+    s.style.width=size+'px';s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';
+    bg.appendChild(s);
+  }
+  // 浮动星球
+  const planets=[{c:'#ff9a9e',s:60,x:5,y:15,d:0},{c:'#feca57',s:40,x:85,y:25,d:2},{c:'#48dbfb',s:50,x:90,y:70,d:4},{c:'#ff9ff3',s:30,x:8,y:75,d:1},{c:'#1dd1a1',s:35,x:50,y:8,d:3}];
+  planets.forEach(p=>{
+    const pl=document.createElement('div');
+    pl.className='planet';
+    pl.style.width=p.s+'px';pl.style.height=p.s+'px';
+    pl.style.background=`radial-gradient(circle at 30% 30%,#fff,${p.c})`;
+    pl.style.left=p.x+'%';pl.style.top=p.y+'%';
+    pl.style.animationDelay=p.d+'s';
+    pl.style.opacity='.5';
+    bg.appendChild(pl);
+  });
+})();
+
+function renderGrid(){
+  const grid=document.getElementById('gamesGrid');
+  grid.innerHTML='';
+  let totalStars=0,totalScore=0,clearedCnt=0;
+  GAMES.forEach((g,i)=>{
+    const p=readProgress(g.key);
+    const stars=getStars(p);
+    const score=getScore(p);
+    const cleared=isCleared(p);
+    totalStars+=stars;totalScore+=score;
+    if(cleared)clearedCnt++;
+
+    // 第一个解锁，后续需要前一个至少1星
+    const unlocked=i===0||isCleared(readProgress(GAMES[i-1].key));
+    const starStr=stars>=3?'⭐⭐⭐':stars>=2?'⭐⭐☆':stars>=1?'⭐☆☆':'☆☆☆';
+
+    const card=document.createElement('div');
+    card.className=`game-card ${g.color}${unlocked?'':' locked'}`;
+    card.innerHTML=`
+      <div class="game-num">0${i+1}</div>
+      <div class="game-top">
+        <div class="game-icon">${g.icon}</div>
+        <div class="game-name">${g.name}</div>
+      </div>
+      <div class="game-desc">${g.desc}</div>
+      <div class="game-meta">
+        <div class="stars">${starStr}</div>
+        <button class="play-btn">${unlocked?'▶ 开始玩':'🔒 未解锁'}</button>
+      </div>
+      ${unlocked?'':'<div class="lock-overlay">🔒</div>'}
+    `;
+    if(unlocked){
+      card.onclick=()=>openGame(g);
+    }
+    grid.appendChild(card);
+  });
+  document.getElementById('allStars').textContent=totalStars;
+  document.getElementById('allScore').textContent=totalScore;
+  document.getElementById('allGames').textContent=clearedCnt+'/'+GAMES.length;
+}
+
+function openGame(g){
+  document.getElementById('frameTitle').textContent=g.icon+' '+g.name;
+  document.getElementById('gameFrame').src=g.file;
+  document.getElementById('frameWrap').classList.add('active');
+}
+function closeFrame(){
+  document.getElementById('frameWrap').classList.remove('active');
+  document.getElementById('gameFrame').src='';
+  renderGrid(); // 刷新进度
+}
+
+function resetAll(){
+  if(confirm('确定要重置所有游戏的进度吗？所有星星和积分都会清零哦~')){
+    ['compare_adventure_save','foldGame','mj-add-lele','mathGame4_progress','sub_progress_v1','math_game_006_progress_v1','zhongmian_game_v1','tj_stat_progress','quqiaojie_save_v1','spaceMath_progress'].forEach(k=>localStorage.removeItem(k));
+    renderGrid();
+  }
+}
+
+// iframe关闭后刷新
+window.addEventListener('message',e=>{
+  if(e.data==='closeGame')closeFrame();
+});
+
+renderGrid();
+// 每次页面显示时刷新进度
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderGrid();});
+</script>
+</body>
+</html>

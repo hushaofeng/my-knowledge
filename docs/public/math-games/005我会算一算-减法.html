@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>乐乐老师 · 我会算一算——减法</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{font-family:'Comic Sans MS','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#F0F9FF 0%,#FEF3C7 100%);min-height:100vh;overflow-x:hidden}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fly{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-80px) scale(1.5);opacity:0}}
+@keyframes confetti{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(400px) rotate(720deg);opacity:0}}
+@keyframes fishJump{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(0,-30px) rotate(-10deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes wagTail{0%,100%{transform:rotate(0)}50%{transform:rotate(15deg)}}
+@keyframes wave{0%{transform:rotate(0)}50%{transform:rotate(20deg)}100%{transform:rotate(0)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.star-float{animation:float 3s ease-in-out infinite}
+.pop{animation:pop 0.4s ease-out}
+.shake{animation:shake 0.4s}
+.correct-fly{animation:fly 0.8s ease-out forwards}
+.confetti-piece{position:fixed;width:10px;height:10px;top:-10px;animation:confetti 3s ease-in forwards;pointer-events:none;z-index:9999}
+.fish-jump{animation:fishJump 0.6s ease-out}
+.tail-wag{animation:wagTail 0.8s ease-in-out infinite}
+.wave-hi{animation:wave 0.6s ease-in-out infinite;transform-origin:bottom center}
+.bounce{animation:bounce 0.8s ease-in-out infinite}
+.btn{transition:all 0.2s;user-select:none;cursor:pointer}
+.btn:active{transform:scale(0.95)}
+.card{background:rgba(255,255,255,0.85);backdrop-filter:blur(10px);border-radius:24px;box-shadow:0 8px 32px rgba(0,0,0,0.1)}
+.q-btn{background:white;border:3px solid #FCD34D;border-radius:16px;padding:10px 20px;font-size:20px;font-weight:bold;color:#92400E;cursor:pointer;transition:all 0.2s}
+.q-btn:hover{background:#FEF3C7;transform:translateY(-2px);box-shadow:0 4px 12px rgba(251,191,36,0.3)}
+.q-btn.selected{background:#FCD34D;transform:scale(1.05)}
+.q-btn.correct{background:#10B981;color:white;border-color:#059669}
+.q-btn.wrong{background:#EF4444;color:white;border-color:#DC2626}
+.maze-cell{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;transition:all 0.2s;border:2px solid transparent}
+.maze-cell.wall{background:#78350F;color:white;cursor:not-allowed}
+.maze-cell.path{background:#DBEAFE;color:#1E40AF}
+.maze-cell.start{background:#10B981;color:white}
+.maze-cell.end{background:#F59E0B;color:white}
+.maze-cell.tried{background:#93C5FD}
+.maze-cell.correct-path{background:#10B981;color:white}
+.maze-cell.wrong-path{background:#FECACA}
+.line-start{cursor:pointer}
+.numkey{border-radius:12px;background:white;border:2px solid #E5E7EB;font-size:24px;font-weight:bold;padding:14px;cursor:pointer;transition:all 0.15s;user-select:none}
+.numkey:active{transform:scale(0.9);background:#FEF3C7}
+.answer-box{min-height:60px;border:4px dashed #F59E0B;border-radius:16px;padding:10px 24px;font-size:36px;font-weight:bold;color:#92400E;background:#FFFBEB;display:flex;align-items:center;justify-content:center;letter-spacing:4px}
+.option-circle{width:52px;height:52px;border-radius:50%;border:4px solid #E5E7EB;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;cursor:pointer;transition:all 0.2s;background:white}
+.option-circle.selected{border-color:#FCD34D;background:#FEF3C7;transform:scale(1.1)}
+.option-circle.correct{border-color:#10B981;background:#D1FAE5;color:#065F46}
+.option-circle.wrong{border-color:#EF4444;background:#FEE2E2;color:#991B1B}
+.petal{width:52px;height:52px;border-radius:50%;border:3px solid #F472B6;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;cursor:pointer;background:#FCE7F3;transition:all 0.2s}
+.petal.filled{background:#F472B6;color:white}
+.petal.correct{border-color:#10B981;background:#D1FAE5;color:#065F46}
+.petal.wrong{border-color:#EF4444;background:#FEE2E2;color:#991B1B}
+.timer-big{font-size:64px;font-weight:bold;background:linear-gradient(135deg,#EF4444,#F59E0B);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+</style>
+</head>
+<body>
+<a id="hubBackBtn" href="学而思一年级数学思维游戏合集.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,138,61,.6);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:#ff6b35;text-decoration:none;box-shadow:0 4px 12px rgba(255,107,53,.2);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(255,107,53,.3)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(255,107,53,.2)'">🏠 返回合集</a>
+<div id="stars-bg" class="fixed inset-0 pointer-events-none z-0"></div>
+<div id="app" class="relative z-10 p-4 max-w-4xl mx-auto min-h-screen"></div>
+
+<script>
+// =============== 题目数据 ===============
+const LEVELS = [
+  {
+    id:1, name:'小猫钓鱼', emoji:'🐱', color:'#F59E0B',
+    intro:'乐乐老师说："小鱼身上有减法算式，算出结果，连到小猫水桶上对应的数字，小猫就钓到鱼啦！"',
+    questions:[
+      {type:'match', desc:'把小鱼和对应得数的小猫连起来～',
+       fishes:[{q:'12-5',n:7},{q:'15-8',n:7},{q:'14-9',n:5},{q:'17-8',n:9},{q:'11-3',n:8}],
+       cats:[{n:5,pos:'20%'},{n:7,pos:'40%'},{n:8,pos:'60%'},{n:9,pos:'80%'}]}
+    ]
+  },
+  {
+    id:2, name:'小狗回家', emoji:'🐶', color:'#8B5CF6',
+    intro:'乐乐老师说："小狗想回家，但只能走得数等于7的格子。从左上角的起点走到右下角的家，走对了小狗就摇尾巴哦！破十法：拆大数，减小数～"',
+    questions:[
+      {type:'maze', desc:'踩着得数是7的格子，帮小狗走回家！（每次只能走上下左右相邻的格子哦）',
+       grid:[
+         ['S','13-6','11-4','15-8','8+3'],
+         ['7+4','12-5','14-7','5+4','16-9'],
+         ['17-8','4+9','12-5','7-0','11-3'],
+         ['10-3','19-9','11-2','8-1','6+5'],
+         ['15-6','9+6','14-8','9-2','🏠']
+       ],
+       start:{r:0,c:0}, end:{r:4,c:4}
+       // 唯一路径：S→13-6→11-4→14-7→12-5→8-1→9-2→🏠
+      }
+    ]
+  },
+  {
+    id:3, name:'减法小能手', emoji:'✨', color:'#10B981',
+    intro:'乐乐老师说："用破十法算减法，比如15-8，把15拆成10和5，10-8=2，2+5=7。来练习基础减法吧！"',
+    questions:[
+      {type:'fill', q:'16 - 7 = __', ans:9},
+      {type:'fill', q:'13 - 5 = __', ans:8},
+      {type:'fill', q:'18 - 9 = __', ans:9},
+      {type:'fill', q:'14 - 6 = __', ans:8},
+      {type:'fill', q:'11 - 4 = __', ans:7},
+      {type:'fill', q:'17 - 8 = __', ans:9},
+      {type:'fill', q:'12 - 3 = __', ans:9},
+      {type:'fill', q:'15 - 7 = __', ans:8}
+    ]
+  },
+  {
+    id:4, name:'开火车连环算', emoji:'🚂', color:'#EF4444',
+    intro:'乐乐老师说："火车一节一节连，前一节的答案是后一节的开头，算错了火车就开不动啦！仔细哦～"',
+    questions:[
+      {type:'train', desc:'开小火车：前一个答案是下一个的开头！',
+       steps:[
+         {q:'18 - 9',ans:9},
+         {q:'9 - 6',ans:3},
+         {q:'3 + 9',ans:12},
+         {q:'12 - 7',ans:5}
+       ]},
+      {type:'train', desc:'再开一列小火车～',
+       steps:[
+         {q:'18 - 5',ans:13},
+         {q:'13 - 6',ans:7},
+         {q:'7 + 12',ans:19},
+         {q:'19 - 4',ans:15}
+       ]},
+      {type:'train', desc:'小狗拉火车！',
+       steps:[
+         {q:'4 + 8',ans:12},
+         {q:'12 - 7',ans:5},
+         {q:'5 + 15',ans:20},
+         {q:'20 - 9',ans:11}
+       ]}
+    ]
+  },
+  {
+    id:5, name:'一分钟口算大比拼', emoji:'⏱️', color:'#EC4899',
+    intro:'乐乐老师说："一分钟计时挑战！算得又对又快，看看你能做对多少道？加油！"',
+    questions:[
+      {type:'sprint', time:60,
+       problems:[
+         ['13-3',10],['18-5',13],['14-2',12],['19-4',15],['15-2',13],
+         ['20-5',15],['15-3',12],['13-6',7],['14-7',7],['19-3',16],
+         ['7+4',11],['5+9',14],['12+0',12],['13-5',8],['8+5',13],
+         ['8+4',12],['5+6',11],['6+8',14],['13+4',17],['9-6',3],
+         ['14-6',8],['12-9',3],['17-5',12],['15-8',7],['13-7',6],
+         ['9+9',18],['12-6',6],['12-5',7],['11-8',3],['12-8',4]
+       ]}
+    ]
+  },
+  {
+    id:6, name:'星星上填数', emoji:'⭐', color:'#FBBF24',
+    intro:'乐乐老师说："星星里可以填哪些数字让算式成立呢？要找所有可能哦！比如\"12-☆>9\"，☆可以填0、1、2，因为12-2=10>9，12-3=9就不大于啦。"',
+    questions:[
+      {type:'multi', desc:'12 - ☆ > 9，☆可以填哪些数？（点所有正确的）',
+       options:[0,1,2,3,4,5], answer:[0,1,2]},
+      {type:'multi', desc:'17 - ☆ < 5，☆可以填哪些数？（点所有正确的）',
+       options:[10,11,12,13,14,15], answer:[13,14,15]},
+      {type:'multi', desc:'8 + ☆ < 13，☆可以填哪些数？（点所有正确的）',
+       options:[0,1,2,3,4,5], answer:[0,1,2,3,4]}
+    ]
+  },
+  {
+    id:7, name:'老鹰捉小鸡（应用题）', emoji:'🐔', color:'#06B6D4',
+    intro:'乐乐老师说："操场上有14个小朋友玩老鹰捉小鸡，小红当鸡妈妈，小明当老鹰，已经捉到7只小鸡，还有多少只没被捉到？注意：要先去掉鸡妈妈和老鹰哦！"',
+    questions:[
+      {type:'step', desc:'玩游戏的一共14人',
+       steps:[
+         {q:'第一步：去掉鸡妈妈和老鹰，14 - 2 = ?', ans:12},
+         {q:'第二步：已经捉到7只小鸡，12 - 7 = ?', ans:5}
+       ],
+       story:'🐔 老鹰捉小鸡：14个小朋友玩游戏，1个鸡妈妈、1个老鹰，剩下的都是小鸡。已经捉到7只，还有 __5__ 只没被捉到！'}
+    ]
+  },
+  {
+    id:8, name:'花儿放光芒', emoji:'🌸', color:'#F472B6',
+    intro:'乐乐老师说："每朵花中间是被减数，花瓣上是减数，算出花瓣的答案填进去，花儿就绽放啦！"',
+    questions:[
+      {type:'flower', center:15, petals:[
+        {sub:6,ans:9},{sub:7,ans:8},{sub:8,ans:7},{sub:9,ans:6},{sub:5,ans:10}
+      ]},
+      {type:'flower', center:18, petals:[
+        {sub:9,ans:9},{sub:5,ans:13},{sub:7,ans:11},{sub:8,ans:10},{sub:4,ans:14}
+      ]}
+    ]
+  }
+];
+
+// =============== 状态管理 ===============
+const STORAGE_KEY = 'sub_progress_v1';
+let gameState = {
+  screen:'home', currentLevel:0, currentQ:0,
+  score:0, stars:0, totalQ:0, correctQ:0,
+  levelStars:new Array(LEVELS.length).fill(0),
+  levelScores:new Array(LEVELS.length).fill(0),
+  answers:[], selection:[], inputVal:'', trainStep:0, sprintScore:0, sprintCorrect:0, sprintIdx:0,
+  multiSelect:[], petalVals:[], mazePath:[], mazeMode:'walk'
+};
+
+function saveProgress(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({score:gameState.score,stars:gameState.stars,levelStars:gameState.levelStars,levelScores:gameState.levelScores})); }
+function loadProgress(){
+  try{ const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(s.score!=null)gameState.score=s.score;
+    if(s.stars!=null)gameState.stars=s.stars;
+    if(s.levelStars)gameState.levelStars=s.levelStars;
+    if(s.levelScores)gameState.levelScores=s.levelScores;
+  }catch(e){}
+}
+function resetProgress(){
+  gameState={...gameState,screen:'home',score:0,stars:0,levelStars:new Array(LEVELS.length).fill(0),levelScores:new Array(LEVELS.length).fill(0)};
+  saveProgress();render();
+}
+loadProgress();
+
+// 背景星星
+function renderStars(){
+  let html='';
+  for(let i=0;i<40;i++){
+    const x=Math.random()*100,y=Math.random()*100,sz=Math.random()*3+1,d=Math.random()*4+2;
+    html+=`<div style="position:absolute;left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;background:white;border-radius:50%;opacity:${Math.random()*0.7+0.3};animation:float ${d}s ease-in-out infinite;animation-delay:${Math.random()*2}s"></div>`;
+  }
+  document.getElementById('stars-bg').innerHTML=html;
+}
+
+// =============== 屏幕渲染 ===============
+function render(){
+  const app=document.getElementById('app');
+  if(gameState.screen==='home') app.innerHTML=renderHome();
+  else if(gameState.screen==='levels') app.innerHTML=renderLevelSelect();
+  else if(gameState.screen==='game') app.innerHTML=renderGame();
+  else if(gameState.screen==='result') app.innerHTML=renderResult();
+  bindEvents();
+}
+
+function renderHome(){
+  return `
+  <div class="flex flex-col items-center justify-center min-h-[85vh] text-center">
+    <div class="text-8xl mb-6 star-float">🧮</div>
+    <h1 class="text-4xl md:text-5xl font-black text-orange-600 mb-3">乐乐老师的减法课堂</h1>
+    <p class="text-lg text-gray-700 mb-2">一年级暑期 · 第五讲</p>
+    <p class="text-base text-gray-600 mb-8">破十法：拆大数，减小数，变出10再相加！<br>钓鱼、迷宫、开火车、口算挑战，减法算得又快又准～</p>
+    <div class="card p-6 mb-8 flex gap-8 text-center">
+      <div><div class="text-3xl font-black text-yellow-500">⭐ ${gameState.stars}</div><div class="text-sm text-gray-600">总星星</div></div>
+      <div><div class="text-3xl font-black text-purple-500">${gameState.score}</div><div class="text-sm text-gray-600">总积分</div></div>
+      <div><div class="text-3xl font-black text-green-500">${gameState.levelStars.filter(s=>s>0).length}/${LEVELS.length}</div><div class="text-sm text-gray-600">已通关</div></div>
+    </div>
+    <button class="btn bg-gradient-to-r from-orange-400 to-pink-500 text-white text-2xl font-bold px-12 py-4 rounded-full shadow-lg" data-action="start">🚀 开始学习</button>
+    <button class="btn text-sm text-gray-500 mt-4 underline" data-action="reset">重置进度</button>
+  </div>`;
+}
+
+function renderLevelSelect(){
+  let cards='';
+  LEVELS.forEach((lv,i)=>{
+    const locked = i>0 && gameState.levelStars[i-1]<1;
+    const stars = gameState.levelStars[i];
+    cards+=`
+    <div class="card p-5 ${locked?'opacity-50':''}">
+      <div class="flex items-center gap-4 mb-3">
+        <div class="text-5xl ${locked?'grayscale':''}">${lv.emoji}</div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full text-white" style="background:${lv.color}">第${i+1}关</span>
+            <h3 class="text-xl font-bold text-gray-800">${lv.name}</h3>
+          </div>
+          <p class="text-sm text-gray-600 line-clamp-2">${lv.intro.slice(0,55)}...</p>
+          <div class="flex items-center gap-2 mt-2">
+            ${[1,2,3].map(s=>`<span class="text-xl ${s<=stars?'':'opacity-25 grayscale'}">⭐</span>`).join('')}
+            ${locked?'<span class="text-xs text-gray-500 ml-2">🔒 完成上一关解锁</span>':''}
+          </div>
+        </div>
+        <button class="btn px-5 py-2 rounded-full text-white font-bold text-sm ${locked?'bg-gray-400 cursor-not-allowed':'bg-gradient-to-r from-green-400 to-blue-500'}" ${locked?'disabled':''} data-action="play-level" data-level="${i}">${locked?'🔒':'开始'}</button>
+      </div>
+    </div>`;
+  });
+  return `
+  <div class="py-4">
+    <div class="flex items-center justify-between mb-6">
+      <button class="btn px-4 py-2 rounded-full bg-white shadow font-bold text-gray-700" data-action="go-home">🏠 返回</button>
+      <h2 class="text-2xl font-black text-orange-600">🧮 减法大冒险</h2>
+      <div class="flex items-center gap-3">
+        <span class="text-yellow-500 font-bold">⭐ ${gameState.stars}</span>
+        <span class="text-purple-500 font-bold">💎 ${gameState.score}</span>
+      </div>
+    </div>
+    <div class="space-y-3">${cards}</div>
+  </div>`;
+}
+
+function renderGame(){
+  const lv = LEVELS[gameState.currentLevel];
+  const q = lv.questions[gameState.currentQ];
+  const progress = ((gameState.currentQ)/lv.questions.length)*100;
+
+  return `
+  <div class="py-4">
+    <div class="flex items-center justify-between mb-3">
+      <button class="btn px-3 py-1.5 rounded-full bg-white shadow text-sm font-bold" data-action="back-levels">← 关卡</button>
+      <div class="text-center">
+        <div class="text-sm font-bold" style="color:${lv.color}">第${gameState.currentLevel+1}关 · ${lv.name}</div>
+        <div class="text-xs text-gray-500">题目 ${gameState.currentQ+1}/${lv.questions.length}</div>
+      </div>
+      <div class="text-yellow-500 font-bold text-sm">⭐ ${gameState.correctQ}对</div>
+    </div>
+    <div class="w-full h-3 bg-white rounded-full overflow-hidden shadow-inner mb-5">
+      <div class="h-full transition-all duration-300" style="width:${progress}%;background:linear-gradient(90deg,${lv.color},#F472B6)"></div>
+    </div>
+    <div class="card p-5 md:p-6">
+      ${renderQuestion(lv,q)}
+    </div>
+    ${renderFeedback()}
+  </div>`;
+}
+
+function renderFeedback(){
+  if(gameState.feedback===undefined) return '';
+  if(gameState.feedback===true) return `<div class="mt-4 card p-4 bg-green-50 border-2 border-green-400 text-center"><div class="text-3xl mb-1">🎉</div><div class="text-green-700 font-bold text-lg">答对啦！真棒！</div></div>`;
+  return `<div class="mt-4 card p-4 bg-red-50 border-2 border-red-300 text-center"><div class="text-3xl mb-1">💪</div><div class="text-red-700 font-bold">没关系，正确答案是：${gameState.correctAnswerText}。再看一眼记住啦！</div></div>`;
+}
+
+function renderQuestion(lv,q){
+  switch(q.type){
+    case 'match': return renderMatch(q);
+    case 'maze': return renderMaze(q);
+    case 'fill': return renderFill(q);
+    case 'train': return renderTrain(q);
+    case 'sprint': return renderSprint(q);
+    case 'multi': return renderMulti(q);
+    case 'step': return renderStep(q);
+    case 'flower': return renderFlower(q);
+  }
+  return '';
+}
+
+// 1. 小猫钓鱼连线
+function renderMatch(q){
+  gameState.matchDone = gameState.matchDone || new Array(q.fishes.length).fill(false);
+  gameState.selectedFish = gameState.selectedFish ?? null;
+  let fishesHtml = q.fishes.map((f,i)=>{
+    if(gameState.matchDone[i]) return '';
+    const sel = gameState.selectedFish===i;
+    return `<div class="fish ${sel?'fish-jump':''}" data-fish="${i}" style="position:absolute;left:15%;top:${15+i*14}%;transform:rotate(${Math.random()*20-10}deg)">
+      <svg width="80" height="50" viewBox="0 0 80 50">
+        <ellipse cx="35" cy="25" rx="28" ry="14" fill="#FCD34D" stroke="#F59E0B" stroke-width="2"/>
+        <polygon points="63,25 78,12 78,38" fill="#FCD34D" stroke="#F59E0B" stroke-width="2"/>
+        <circle cx="25" cy="20" r="4" fill="white"/><circle cx="26" cy="20" r="2" fill="#1F2937"/>
+        <text x="35" y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400E">${f.q}</text>
+      </svg>
+    </div>`;
+  }).join('');
+  let catsHtml = q.cats.map((c,i)=>`
+    <div class="absolute" style="left:70%;top:${c.pos-8}%" data-cat="${c.n}">
+      <svg width="70" height="80" viewBox="0 0 70 80" class="${gameState.matchDone[q.fishes.findIndex(f=>f.n===c.n)]?'bounce':''}">
+        <ellipse cx="35" cy="75" rx="22" ry="6" fill="#92400E" opacity="0.3"/>
+        <rect x="18" y="45" width="34" height="22" rx="3" fill="#92400E"/>
+        <rect x="22" y="48" width="26" height="6" fill="#FCD34D"/>
+        <text x="35" y="63" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400E">${c.n}</text>
+        <circle cx="35" cy="30" r="20" fill="#FBBF24" stroke="#F59E0B" stroke-width="2"/>
+        <polygon points="18,18 25,5 30,18" fill="#FBBF24" stroke="#F59E0B" stroke-width="2"/>
+        <polygon points="40,18 45,5 52,18" fill="#FBBF24" stroke="#F59E0B" stroke-width="2"/>
+        <circle cx="28" cy="28" r="3" fill="#1F2937"/><circle cx="42" cy="28" r="3" fill="#1F2937"/>
+        <path d="M30,38 Q35,42 40,38" stroke="#1F2937" stroke-width="2" fill="none"/>
+        <path d="M20,34 L10,32 M20,36 L10,38 M50,34 L60,32 M50,36 L60,38" stroke="#1F2937" stroke-width="1.5"/>
+      </svg>
+    </div>`).join('');
+
+  return `
+    <div>
+      <div class="bg-blue-100 rounded-xl p-3 mb-4 relative" style="min-height:380px;overflow:hidden">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" id="match-lines" style="z-index:1"></svg>
+        <div style="position:relative;z-index:2;width:100%;height:360px">
+          ${fishesHtml}
+          ${catsHtml}
+        </div>
+      </div>
+      <div class="text-center text-sm text-gray-600 mb-2">👆 先点一条小鱼，再点对应数字的小猫水桶～（剩余 ${gameState.matchDone.filter(x=>!x).length} 条鱼）</div>
+      <div class="text-center text-sm text-gray-500" id="match-hint">🐱 乐乐老师：算出小鱼上的减法，再连到相同数字的小猫！</div>
+    </div>
+  `;
+}
+
+// 2. 迷宫
+function renderMaze(q){
+  gameState.mazePath = gameState.mazePath || [{r:0,c:0}];
+  gameState.mazeFinished = gameState.mazeFinished || false;
+  // 重新设计一个确定有路径的迷宫
+  const grid = [
+    ['S','13-6','11-4','8+4','15-7'],
+    ['12-7','14-7','9-4','7+3','16-9'],
+    ['5+6','18-9','12-5','14-5','11-6'],
+    ['10-3','17-8','11-2','8-1','19-10'],
+    ['15-6','9+5','13-5','14-7','🏠']
+  ];
+  // 计算每个格子的值
+  function evalCell(cell){
+    if(cell==='S'||cell==='🏠') return cell;
+    try{return Function('"use strict";return ('+cell+')')();}catch(e){return null;}
+  }
+  let cellsHtml='';
+  for(let r=0;r<5;r++){
+    for(let c=0;c<5;c++){
+      const val = evalCell(grid[r][c]);
+      const isStart = r===0&&c===0;
+      const isEnd = r===4&&c===4;
+      const isPath = gameState.mazePath.some(p=>p.r===r&&p.c===c);
+      const lastPos = gameState.mazePath[gameState.mazePath.length-1];
+      const isAdjacent = Math.abs(lastPos.r-r)+Math.abs(lastPos.c-c)===1;
+      let cls = 'maze-cell ';
+      if(isStart) cls+='start ';
+      else if(isEnd) cls+='end ';
+      else if(isPath) cls+='tried ';
+      let clickable = !gameState.mazeFinished && isAdjacent && !isPath;
+      cellsHtml+=`<div class="${cls}" data-r="${r}" data-c="${c}" ${clickable?'data-maze-cell="1" style="cursor:pointer;box-shadow:0 0 0 2px #10B981;"':''}>${grid[r][c]}</div>`;
+    }
+  }
+  return `
+    <div>
+      <div class="bg-gradient-to-b from-blue-200 to-green-200 rounded-xl p-4 mb-4">
+        <div class="flex justify-center items-center gap-2 mb-3">
+          <span class="text-3xl">🐶</span>
+          <span class="font-bold text-purple-700">小狗迷路啦，踩着得数=7的格子回家！</span>
+          <span class="text-3xl">🏠</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1 max-w-xs mx-auto" id="maze-grid">${cellsHtml}</div>
+        <div class="text-center mt-3">
+          <button class="btn px-4 py-2 rounded-full bg-white shadow font-bold text-sm text-red-500" data-action="reset-maze">🔄 重新走</button>
+        </div>
+      </div>
+      <div class="text-center text-sm text-gray-600">提示：绿色边的格子是下一步能走的，得数必须是7哦！</div>
+    </div>
+  `;
+}
+
+// 3. 填空题
+function renderFill(q){
+  return `
+    <div class="text-center py-6">
+      <div class="text-6xl mb-4">✨</div>
+      <div class="text-2xl md:text-3xl font-black text-gray-800 mb-6">${q.q}</div>
+      <div class="answer-box mx-auto" style="width:200px">${gameState.inputVal||'?'}</div>
+      ${renderNumPad()}
+    </div>`;
+}
+
+// 4. 开火车
+function renderTrain(q){
+  return `
+    <div class="py-4">
+      <div class="text-center mb-4">
+        <span class="text-4xl">🚂</span>
+        <div class="font-bold text-gray-700 mt-2">${q.desc}</div>
+      </div>
+      <div class="flex flex-wrap justify-center items-center gap-2 md:gap-3 mb-6">
+        ${q.steps.map((s,i)=>`
+          <div class="relative">
+            <div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl flex flex-col items-center justify-center font-bold text-lg ${i<gameState.trainStep?'bg-green-100 border-4 border-green-400':i===gameState.trainStep?'bg-yellow-100 border-4 border-yellow-400 scale-110':'bg-gray-100 border-4 border-gray-300'}">
+              <div class="text-sm ${i<gameState.trainStep?'text-green-700':i===gameState.trainStep?'text-yellow-700':'text-gray-500'}">${s.q}</div>
+              ${i<gameState.trainStep?`<div class="text-xl text-green-700">= ${s.ans}</div>`:i===gameState.trainStep?'<div class="text-yellow-700">= ?</div>':''}
+            </div>
+            ${i<q.steps.length-1?`<div class="absolute -right-2 top-1/2 -translate-y-1/2 text-2xl text-yellow-500 z-10">➡️</div>`:''}
+          </div>`).join('')}
+      </div>
+      ${gameState.trainStep<q.steps.length?`
+        <div class="answer-box mx-auto mb-4" style="width:180px">${gameState.inputVal||'?'}</div>
+        ${renderNumPad()}
+      `:`<div class="text-center text-2xl font-bold text-green-600 pop">🎉 整列火车都开对啦！呜呜～出发！</div>`}
+    </div>
+  `;
+}
+
+// 5. 一分钟口算
+function renderSprint(q){
+  if(gameState.sprintStarted===undefined){
+    return `
+      <div class="text-center py-8">
+        <div class="timer-big mb-2">⏱️ 60</div>
+        <div class="text-xl font-bold text-gray-800 mb-4">一分钟口算挑战！</div>
+        <div class="text-base text-gray-600 mb-6">共${q.problems.length}道题（加减法），看你一分钟能做对多少道！<br>输入答案后按"下一题"或回车键继续～</div>
+        <button class="btn bg-gradient-to-r from-pink-400 to-red-500 text-white text-xl font-bold px-10 py-3 rounded-full shadow-lg" data-action="start-sprint">🚀 开始计时！</button>
+      </div>`;
+  }
+  if(gameState.sprintFinished){
+    const rate = gameState.sprintTotal>0?Math.round(gameState.sprintCorrect/gameState.sprintTotal*100):0;
+    return `
+      <div class="text-center py-8">
+        <div class="text-6xl mb-4">🏆</div>
+        <div class="text-2xl font-black text-pink-600 mb-2">时间到！</div>
+        <div class="card p-5 max-w-sm mx-auto mb-4 bg-pink-50">
+          <div class="text-5xl font-black text-red-500 mb-2">${gameState.sprintCorrect}<span class="text-2xl text-gray-400">/${gameState.sprintTotal}</span></div>
+          <div class="text-gray-600">答对题数 · 正确率 ${rate}%</div>
+          <div class="mt-2 text-yellow-500">${'⭐'.repeat(Math.min(3,Math.ceil(rate/34)))}</div>
+        </div>
+        <div class="text-sm text-gray-600 mb-4">${rate>=90?'太厉害了！口算小能手！':rate>=70?'很不错，继续加油！':'没关系，多练习就会越来越快！'}</div>
+        <button class="btn bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold px-8 py-3 rounded-full shadow" data-action="sprint-next">下一关 ➡️</button>
+      </div>`;
+  }
+  const p = q.problems[gameState.sprintIdx];
+  const remain = Math.max(0,60-Math.floor((Date.now()-gameState.sprintStart)/1000));
+  return `
+    <div class="text-center py-4">
+      <div class="flex justify-between items-center mb-4 max-w-sm mx-auto">
+        <div class="text-2xl font-black ${remain<=10?'text-red-500 animate-pulse':'text-gray-700'}">⏱️ ${remain}s</div>
+        <div class="text-lg font-bold text-green-600">✅ ${gameState.sprintCorrect}</div>
+        <div class="text-lg font-bold text-gray-500">${gameState.sprintIdx+1}/${q.problems.length}</div>
+      </div>
+      <div class="text-4xl md:text-5xl font-black text-gray-800 mb-6">${p[0]} = ?</div>
+      <div class="answer-box mx-auto mb-4" style="width:180px">${gameState.inputVal||'?'}</div>
+      ${renderNumPad(true)}
+    </div>`;
+}
+
+// 6. 多选星星填数
+function renderMulti(q){
+  return `
+    <div class="text-center py-4">
+      <div class="text-5xl mb-3">⭐</div>
+      <div class="text-xl md:text-2xl font-bold text-gray-800 mb-6">${q.desc}</div>
+      <div class="flex flex-wrap justify-center gap-3 mb-5">
+        ${q.options.map(o=>{
+          const sel = gameState.multiSelect.includes(o);
+          return `<button class="option-circle ${sel?'selected':''}" data-multi-opt="${o}">${o}</button>`;
+        }).join('')}
+      </div>
+      <button class="btn bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold px-8 py-3 rounded-full shadow" data-action="submit-multi">✓ 提交答案</button>
+    </div>
+  `;
+}
+
+// 7. 应用题步骤
+function renderStep(q){
+  return `
+    <div class="py-4">
+      <div class="bg-cyan-50 rounded-xl p-4 mb-4 text-center">
+        <div class="text-5xl mb-2">🐔🐤🐤🐤🦅</div>
+        <div class="text-lg font-bold text-cyan-800">${q.desc}</div>
+      </div>
+      ${q.steps.map((s,i)=>{
+        const done = i<gameState.trainStep;
+        const current = i===gameState.trainStep;
+        return `
+          <div class="card p-4 mb-3 ${done?'bg-green-50 border-2 border-green-400':current?'bg-yellow-50 border-2 border-yellow-400':'bg-white opacity-60'}">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-8 h-8 rounded-full ${done?'bg-green-500':current?'bg-yellow-500':'bg-gray-300'} text-white font-bold flex items-center justify-center">${done?'✓':i+1}</div>
+              <div class="font-bold text-gray-800 flex-1">${s.q}</div>
+            </div>
+            ${done?`<div class="text-xl font-black text-green-600 pl-11">= ${s.ans}</div>`:current?`
+              <div class="answer-box mx-auto mt-2" style="width:160px">${gameState.inputVal||'?'}</div>
+            `:''}
+          </div>`;
+      }).join('')}
+      ${gameState.trainStep>=q.steps.length?`
+        <div class="card p-4 bg-gradient-to-r from-green-100 to-cyan-100 text-center pop">
+          <div class="text-lg font-bold text-green-700">🎉 两步都算对啦！</div>
+          <div class="text-base text-gray-700 mt-1">${q.story.replace('__5__','<span class="text-2xl font-black text-red-500">5</span>')}</div>
+        </div>
+      `:renderNumPad()}
+    </div>
+  `;
+}
+
+// 8. 花儿
+function renderFlower(q){
+  const n = q.petals.length;
+  gameState.petalVals = gameState.petalVals || new Array(n).fill(null);
+  let petals='';
+  for(let i=0;i<n;i++){
+    const angle = (i/n)*Math.PI*2 - Math.PI/2;
+    const r = 85;
+    const x = 120+Math.cos(angle)*r;
+    const y = 120+Math.sin(angle)*r;
+    const v = gameState.petalVals[i];
+    const status = gameState.petalStatus?gameState.petalStatus[i]:null;
+    let cls='petal';
+    if(status==='correct')cls+=' correct';
+    else if(status==='wrong')cls+=' wrong';
+    else if(v!==null)cls+=' filled';
+    petals+=`<div class="${cls}" data-petal="${i}" style="position:absolute;left:${x-26}px;top:${y-26}px">
+      ${v!==null?v:`<span class="text-xs text-pink-400">-${q.petals[i].sub}</span>`}
+    </div>`;
+  }
+  return `
+    <div class="text-center py-4">
+      <div class="text-4xl mb-3">🌸</div>
+      <div class="text-base font-bold text-gray-700 mb-3">花心是 ${q.center}，花瓣是减数${gameState.activePetal!==undefined?`（正在填：-${q.petals[gameState.activePetal].sub}）`:'（点花瓣开始填吧！）'}</div>
+      <div class="relative mx-auto" style="width:240px;height:240px">
+        <!-- 花瓣连线 -->
+        <svg width="240" height="240" style="position:absolute;left:0;top:0">
+          ${q.petals.map((p,i)=>{
+            const angle=(i/n)*Math.PI*2-Math.PI/2;
+            const x=120+Math.cos(angle)*85,y=120+Math.sin(angle)*85;
+            return `<line x1="120" y1="120" x2="${x}" y2="${y}" stroke="#F9A8D4" stroke-width="3"/>`;
+          }).join('')}
+        </svg>
+        ${petals}
+        <div class="absolute rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 flex items-center justify-center text-3xl font-black text-yellow-900 shadow-lg" style="width:70px;height:70px;left:85px;top:85px">${q.center}</div>
+      </div>
+      ${gameState.activePetal!==undefined && gameState.petalStatus?.[gameState.activePetal]!=='correct'?`
+        <div class="answer-box mx-auto mt-3" style="width:150px">${gameState.inputVal||'?'}</div>
+        ${renderNumPad()}
+      `:gameState.petalVals.every(v=>v!==null)&&(!gameState.petalStatus||gameState.petalStatus.every(s=>s==='correct'))?`
+        <div class="text-xl font-bold text-pink-600 mt-3 pop">🌸 花儿完全绽放啦！太美了！</div>
+      `:`
+        <div class="mt-3 text-sm text-gray-600">👆 点任意一个花瓣开始填答案</div>
+      `}
+    </div>
+  `;
+}
+
+function renderNumPad(hasNext=false){
+  return `
+    <div class="max-w-xs mx-auto">
+      <div class="grid grid-cols-3 gap-2">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="numkey" data-num="${n}">${n}</button>`).join('')}
+        <button class="numkey text-red-400" data-action="del">⌫</button>
+        <button class="numkey" data-num="0">0</button>
+        <button class="numkey text-green-500" data-action="submit-num">✓</button>
+      </div>
+    </div>`;
+}
+
+// =============== 逻辑处理 ===============
+function bindEvents(){
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.addEventListener('click',(e)=>{
+      const act=el.dataset.action;
+      if(act==='start'){gameState.screen='levels';render();}
+      else if(act==='reset'){if(confirm('确定要重置所有进度吗？'))resetProgress();}
+      else if(act==='go-home'||act==='back-levels'){cleanupLevelState();gameState.screen='levels';render();}
+      else if(act==='play-level'){startLevel(parseInt(el.dataset.level));}
+      else if(act==='del'){gameState.inputVal=gameState.inputVal.slice(0,-1);render();}
+      else if(act==='submit-num'){submitAnswer();}
+      else if(act==='sprint-next'){nextQuestion();}
+      else if(act==='submit-multi'){submitMulti();}
+      else if(act==='start-sprint'){startSprint();}
+      else if(act==='reset-maze'){gameState.mazePath=[{r:0,c:0}];gameState.mazeFinished=false;render();}
+    });
+  });
+  document.querySelectorAll('[data-num]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(gameState.inputVal.length<3) gameState.inputVal += el.dataset.num;
+      render();
+    });
+  });
+  // 连线题
+  document.querySelectorAll('[data-fish]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      gameState.selectedFish=parseInt(el.dataset.fish);
+      render();
+    });
+  });
+  document.querySelectorAll('[data-cat]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(gameState.selectedFish===null){showHint('先点一条小鱼吧！🐟');return;}
+      const fishN = LEVELS[gameState.currentLevel].questions[gameState.currentQ].fishes[gameState.selectedFish].n;
+      const catN = parseInt(el.dataset.cat);
+      if(fishN===catN){
+        gameState.matchDone[gameState.selectedFish]=true;
+        gameState.selectedFish=null;
+        gameState.score+=10;gameState.correctQ++;
+        showConfetti();
+        if(gameState.matchDone.every(x=>x)){setTimeout(nextQuestion,800);}
+        else{render();}
+      }else{
+        showHint('不对哦，再算算小鱼的得数～');
+        el.classList.add('shake');setTimeout(()=>render(),400);
+      }
+    });
+  });
+  // 迷宫
+  document.querySelectorAll('[data-maze-cell]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const r=parseInt(el.dataset.r),c=parseInt(el.dataset.c);
+      const grid=LEVELS[gameState.currentLevel].questions[gameState.currentQ].grid;
+      function evalCell(cell){try{return Function('"use strict";return ('+cell+')')();}catch(e){return null;}}
+      const val=evalCell(grid[r][c]);
+      if(val===7||val==='🏠'){
+        gameState.mazePath.push({r,c});
+        gameState.score+=2;
+        if(val==='🏠'){
+          gameState.mazeFinished=true;
+          gameState.correctQ++;
+          showConfetti();setTimeout(nextQuestion,1200);
+        }
+        render();
+      }else{
+        el.classList.add('shake');
+        showHint(`${grid[r][c]}=${val}，不是7哦！走别的格子吧`);
+        setTimeout(()=>{el.classList.remove('shake');},400);
+      }
+    });
+  });
+  // 多选
+  document.querySelectorAll('[data-multi-opt]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const v=parseInt(el.dataset.multi-opt);
+      if(gameState.multiSelect.includes(v)) gameState.multiSelect=gameState.multiSelect.filter(x=>x!==v);
+      else gameState.multiSelect.push(v);
+      render();
+    });
+  });
+  // 花瓣
+  document.querySelectorAll('[data-petal]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.petal);
+      if(gameState.petalStatus?.[i]==='correct') return;
+      gameState.activePetal=i;
+      gameState.inputVal=gameState.petalVals[i]?String(gameState.petalVals[i]):'';
+      render();
+    });
+  });
+
+  // 键盘支持
+  document.onkeydown=(e)=>{
+    if(gameState.screen!=='game')return;
+    if(e.key>='0'&&e.key<='9'){if(gameState.inputVal.length<3){gameState.inputVal+=e.key;render();}}
+    else if(e.key==='Backspace'){gameState.inputVal=gameState.inputVal.slice(0,-1);render();}
+    else if(e.key==='Enter'){submitAnswer();}
+  };
+}
+
+function cleanupLevelState(){
+  gameState.currentQ=0;gameState.correctQ=0;gameState.answers=[];gameState.selection=[];gameState.inputVal='';
+  gameState.trainStep=0;gameState.multiSelect=[];gameState.petalVals=[];gameState.petalStatus=[];
+  gameState.activePetal=undefined;gameState.matchDone=undefined;gameState.selectedFish=null;
+  gameState.mazePath=undefined;gameState.mazeFinished=false;
+  gameState.sprintStarted=undefined;gameState.sprintFinished=false;gameState.sprintIdx=0;
+  gameState.sprintCorrect=0;gameState.sprintTotal=0;gameState.sprintStart=0;
+  gameState.feedback=undefined;gameState.correctAnswerText='';
+}
+function startLevel(i){
+  cleanupLevelState();
+  gameState.currentLevel=i;
+  gameState.screen='game';
+  render();
+}
+function showHint(msg){
+  const el=document.getElementById('match-hint')||document.createElement('div');
+  el.id='match-hint';
+  el.className='text-center text-sm text-orange-600 font-bold mt-2';
+  el.textContent=msg;
+  const qCard=document.querySelector('.card.p-5');
+  if(qCard&&!document.getElementById('match-hint')) qCard.appendChild(el);
+  else if(document.getElementById('match-hint')) document.getElementById('match-hint').textContent=msg;
+  setTimeout(()=>{if(document.getElementById('match-hint'))document.getElementById('match-hint').textContent='';},2000);
+}
+function showConfetti(){
+  const colors=['#FCD34D','#F472B6','#60A5FA','#34D399','#F87171','#A78BFA'];
+  for(let i=0;i<30;i++){
+    const d=document.createElement('div');
+    d.className='confetti-piece';
+    d.style.left=Math.random()*100+'vw';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay=Math.random()*0.5+'s';
+    d.style.animationDuration=(Math.random()*2+2)+'s';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3500);
+  }
+}
+
+function submitAnswer(){
+  const lv=LEVELS[gameState.currentLevel];
+  const q=lv.questions[gameState.currentQ];
+  if(!gameState.inputVal&&q.type!=='flower')return;
+  const input=parseInt(gameState.inputVal);
+
+  if(q.type==='fill'){
+    checkAnswer(input===q.ans,q.ans);
+  }else if(q.type==='train'){
+    const step=q.steps[gameState.trainStep];
+    if(input===step.ans){
+      gameState.score+=10;gameState.trainStep++;gameState.inputVal='';
+      if(gameState.trainStep>=q.steps.length){gameState.correctQ++;setTimeout(nextQuestion,1000);}
+      render();showConfetti();
+    }else{
+      showFeedback(false,step.ans);
+      gameState.trainStep++;gameState.inputVal='';
+      if(gameState.trainStep>=q.steps.length)setTimeout(nextQuestion,1500);
+      else render();
+    }
+  }else if(q.type==='sprint'){
+    const p=q.problems[gameState.sprintIdx];
+    gameState.sprintTotal++;
+    if(input===p[1]){gameState.sprintCorrect++;gameState.score+=2;}
+    gameState.sprintIdx++;
+    gameState.inputVal='';
+    if(gameState.sprintIdx>=q.problems.length||(Date.now()-gameState.sprintStart)>=60000){
+      endSprint();
+    }else{
+      render();
+    }
+  }else if(q.type==='step'){
+    const step=q.steps[gameState.trainStep];
+    if(input===step.ans){
+      gameState.score+=15;gameState.trainStep++;gameState.inputVal='';
+      if(gameState.trainStep>=q.steps.length){gameState.correctQ++;setTimeout(nextQuestion,1500);}
+      render();showConfetti();
+    }else{
+      showFeedback(false,step.ans);
+      gameState.trainStep++;gameState.inputVal='';
+      if(gameState.trainStep>=q.steps.length)setTimeout(nextQuestion,1500);
+      else render();
+    }
+  }else if(q.type==='flower'){
+    if(gameState.activePetal===undefined)return;
+    const p=q.petals[gameState.activePetal];
+    gameState.petalVals[gameState.activePetal]=input;
+    gameState.petalStatus=gameState.petalStatus||new Array(q.petals.length).fill(null);
+    if(input===p.ans){
+      gameState.petalStatus[gameState.activePetal]='correct';
+      gameState.score+=10;gameState.inputVal='';gameState.activePetal=undefined;
+      showConfetti();
+      if(gameState.petalStatus.every(s=>s==='correct')){gameState.correctQ++;setTimeout(nextQuestion,1500);}
+      render();
+    }else{
+      gameState.petalStatus[gameState.activePetal]='wrong';
+      showFeedback(false,p.ans);
+      setTimeout(()=>{
+        gameState.petalStatus[gameState.activePetal]=null;
+        gameState.petalVals[gameState.activePetal]=null;
+        gameState.inputVal='';render();
+      },1500);
+    }
+  }
+}
+
+function submitMulti(){
+  const q=LEVELS[gameState.currentLevel].questions[gameState.currentQ];
+  const sel=[...gameState.multiSelect].sort((a,b)=>a-b);
+  const ans=[...q.answer].sort((a,b)=>a-b);
+  const correct=sel.length===ans.length&&sel.every((v,i)=>v===ans[i]);
+  checkAnswer(correct,ans.join('、'));
+}
+
+function showFeedback(ok,correctText){
+  gameState.feedback=ok;
+  gameState.correctAnswerText=String(correctText);
+  render();
+}
+function checkAnswer(ok,correctText){
+  if(ok){
+    gameState.correctQ++;gameState.score+=15;
+    gameState.feedback=true;
+    showConfetti();
+  }else{
+    gameState.feedback=false;
+    gameState.correctAnswerText=String(correctText);
+  }
+  render();
+  setTimeout(nextQuestion,1500);
+}
+
+function nextQuestion(){
+  const lv=LEVELS[gameState.currentLevel];
+  gameState.currentQ++;
+  gameState.inputVal='';
+  gameState.multiSelect=[];
+  gameState.feedback=undefined;
+  gameState.correctAnswerText='';
+  gameState.petalVals=[];gameState.petalStatus=[];gameState.activePetal=undefined;
+  gameState.matchDone=undefined;gameState.selectedFish=null;
+  gameState.mazePath=undefined;gameState.mazeFinished=false;
+  gameState.trainStep=0;
+  gameState.sprintStarted=undefined;gameState.sprintFinished=false;gameState.sprintIdx=0;
+  if(gameState.currentQ>=lv.questions.length){
+    endLevel();
+  }else{
+    render();
+  }
+}
+
+function startSprint(){
+  gameState.sprintStarted=true;
+  gameState.sprintStart=Date.now();
+  gameState.sprintIdx=0;
+  gameState.sprintCorrect=0;
+  gameState.sprintTotal=0;
+  render();
+  // 倒计时更新
+  gameState.sprintTimer=setInterval(()=>{
+    if(gameState.screen!=='game'||!gameState.sprintStarted||gameState.sprintFinished){clearInterval(gameState.sprintTimer);return;}
+    if((Date.now()-gameState.sprintStart)>=60000){endSprint();return;}
+    // 更新倒计时显示
+    const tEl=document.querySelector('.text-2xl.font-black.text-red-500, .text-2xl.font-black.text-gray-700');
+    if(tEl){const remain=Math.max(0,60-Math.floor((Date.now()-gameState.sprintStart)/1000));tEl.textContent=`⏱️ ${remain}s`;if(remain<=10){tEl.classList.add('text-red-500','animate-pulse');tEl.classList.remove('text-gray-700');}}
+  },500);
+}
+function endSprint(){
+  clearInterval(gameState.sprintTimer);
+  gameState.sprintFinished=true;
+  if(gameState.sprintTotal===0)gameState.sprintTotal=gameState.sprintIdx;
+  render();
+}
+
+function endLevel(){
+  const lv=LEVELS[gameState.currentLevel];
+  const total=lv.questions.length;
+  const correct=gameState.correctQ;
+  const rate=correct/total;
+  let stars=rate>=1?3:rate>=0.75?2:rate>=0.5?1:0;
+  if(stars>gameState.levelStars[gameState.currentLevel]){
+    gameState.stars+=stars-gameState.levelStars[gameState.currentLevel];
+    gameState.levelStars[gameState.currentLevel]=stars;
+  }
+  const bonus=stars*20;
+  gameState.score+=bonus;
+  if(gameState.levelScores[gameState.currentLevel]<gameState.score) gameState.levelScores[gameState.currentLevel]=gameState.score;
+  saveProgress();
+  gameState.screen='result';
+  gameState.levelResult={stars,total,correct,bonus};
+  render();
+}
+
+function renderResult(){
+  const res=gameState.levelResult;
+  const lv=LEVELS[gameState.currentLevel];
+  const nextLv=gameState.currentLevel+1;
+  const hasNext=nextLv<LEVELS.length;
+  return `
+  <div class="flex flex-col items-center justify-center min-h-[80vh] text-center">
+    <div class="text-8xl mb-4 pop">${res.stars===3?'🏆':res.stars>=1?'🎉':'💪'}</div>
+    <h2 class="text-3xl font-black mb-2" style="color:${lv.color}">${lv.name} 完成！</h2>
+    <div class="text-5xl mb-4">${[1,2,3].map(s=>s<=res.stars?'⭐':'<span class="opacity-20 grayscale">⭐</span>').join('')}</div>
+    <div class="card p-6 mb-6 min-w-[280px]">
+      <div class="flex justify-between mb-2"><span class="text-gray-600">答对题数</span><span class="font-black text-green-600">${res.correct}/${res.total}</span></div>
+      <div class="flex justify-between mb-2"><span class="text-gray-600">获得星星</span><span class="font-black text-yellow-500">⭐ ${res.stars}</span></div>
+      <div class="flex justify-between"><span class="text-gray-600">积分奖励</span><span class="font-black text-purple-600">+${res.bonus}</span></div>
+    </div>
+    <div class="text-lg text-gray-700 mb-6">${res.stars===3?'全部答对！太厉害啦，减法小达人！':res.stars>=1?'做得不错，再挑战一次拿满3星吧！':'没关系，再试一次一定能行！'}</div>
+    <div class="flex gap-3 flex-wrap justify-center">
+      <button class="btn px-6 py-3 rounded-full bg-white shadow font-bold text-gray-700" data-action="back-levels">🗺️ 关卡地图</button>
+      <button class="btn px-6 py-3 rounded-full bg-gradient-to-r from-orange-400 to-pink-500 text-white font-bold shadow" data-action="play-level" data-level="${gameState.currentLevel}">🔄 再玩一次</button>
+      ${hasNext&&res.stars>=1?`<button class="btn px-6 py-3 rounded-full bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold shadow" data-action="play-level" data-level="${nextLv}">➡️ 下一关</button>`:''}
+    </div>
+    ${res.stars===3&&gameState.currentLevel===LEVELS.length-1?`
+      <div class="mt-8 card p-6 bg-gradient-to-r from-yellow-100 to-pink-100 max-w-md">
+        <div class="text-5xl mb-2">🏅</div>
+        <div class="text-xl font-black text-orange-600 mb-1">恭喜你！</div>
+        <div class="text-gray-700">你已经完成了减法全部关卡，获得了<strong>「减法小达人」</strong>奖章！破十法用得棒棒的～继续加油！</div>
+      </div>`:''}
+  </div>`;
+}
+
+// 初始化
+renderStars();
+render();
+</script>
+</body>
+</html>

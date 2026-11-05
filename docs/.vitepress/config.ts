@@ -16,6 +16,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '工作', link: '/work/' },
       { text: '学习', link: '/study/' },
+      { text: '🎮 数学游戏', link: '/math-games/' },
       { text: 'GitHub', link: 'https://github.com/hushaofeng/my-knowledge' },
     ],
 

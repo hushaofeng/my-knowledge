@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>乐乐老师的加法小课堂</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --pink:#FF6B9D;--orange:#FFA94D;--yellow:#FFD93D;--green:#6BCB77;--blue:#4D96FF;--purple:#B088F9;--red:#FF6B6B;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;font-family:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',sans-serif;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#FFF4E6 0%,#FFE0F0 30%,#E6F3FF 70%,#E6FFEA 100%);
+    overflow-x:hidden;
+  }
+  /* 漂浮装饰 */
+  .floating{position:fixed;pointer-events:none;z-index:0;animation:floaty 6s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-20px) rotate(8deg)}}
+  @keyframes floaty2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(15px) rotate(-6deg)}}
+  .float2{animation:floaty2 7s ease-in-out infinite;}
+  /* 星星粒子 */
+  @keyframes twinkle{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+  .twinkle{animation:twinkle 2s ease-in-out infinite;}
+  /* 按钮 */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:14px 32px;border-radius:999px;font-weight:700;font-size:18px;
+    border:none;cursor:pointer;transition:all .2s;box-shadow:0 6px 0 rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.08);
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .btn-primary{background:linear-gradient(135deg,#FF8CB8,#FF6B9D);color:#fff;}
+  .btn-blue{background:linear-gradient(135deg,#7FB8FF,#4D96FF);color:#fff;}
+  .btn-green{background:linear-gradient(135deg,#8CD997,#6BCB77);color:#fff;}
+  .btn-orange{background:linear-gradient(135deg,#FFC07A,#FFA94D);color:#fff;}
+  .btn-purple{background:linear-gradient(135deg,#C8A8FB,#B088F9);color:#fff;}
+  .btn-gray{background:#f1f5f9;color:#64748b;box-shadow:0 4px 0 #cbd5e1;}
+  /* 卡片 */
+  .card{background:rgba(255,255,255,.9);border-radius:24px;box-shadow:0 12px 32px rgba(100,80,150,.12);backdrop-filter:blur(8px);border:3px solid rgba(255,255,255,.8);}
+  /* 数字按钮 */
+  .num-btn{
+    width:100%;aspect-ratio:1;border-radius:18px;font-size:28px;font-weight:800;
+    background:linear-gradient(135deg,#fff,#fff7f0);border:3px solid #FFD8B3;color:#FF8A3D;
+    cursor:pointer;transition:all .15s;box-shadow:0 4px 0 #FFB882;
+    display:flex;align-items:center;justify-content:center;user-select:none;
+  }
+  .num-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #FFB882;}
+  .num-btn.op{border-color:#B8DCFF;color:#4D96FF;box-shadow:0 4px 0 #7FB8FF;background:linear-gradient(135deg,#fff,#F0F7FF);}
+  .num-btn.del{border-color:#FFC0B8;color:#FF6B6B;box-shadow:0 4px 0 #FF9A93;background:linear-gradient(135deg,#fff,#FFF0EF);}
+  .num-btn.ok{border-color:#B8E6BF;color:#2EA043;box-shadow:0 4px 0 #7FD38B;background:linear-gradient(135deg,#fff,#EAFBED);}
+  /* 答案框 */
+  .answer-box{
+    min-width:90px;height:64px;border:4px dashed #FFB882;border-radius:16px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:36px;font-weight:900;color:#FF6B9D;background:#FFF8F0;
+    padding:0 16px;
+  }
+  .answer-box.filled{border-style:solid;border-color:#6BCB77;background:#F0FBF2;color:#2EA043;}
+  .answer-box.wrong{border-color:#FF6B6B;background:#FFF0F0;color:#FF6B6B;animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  /* 选项卡 */
+  .opt{
+    padding:12px 24px;border-radius:16px;font-size:20px;font-weight:700;
+    background:#fff;border:3px solid #E2E8F0;color:#475569;cursor:pointer;transition:all .2s;
+  }
+  .opt:hover{border-color:#4D96FF;}
+  .opt.selected{border-color:#4D96FF;background:#E8F2FF;color:#4D96FF;}
+  .opt.correct{border-color:#6BCB77;background:#EAFBED;color:#2EA043;}
+  .opt.wrong{border-color:#FF6B6B;background:#FFEFEF;color:#FF6B6B;}
+  /* 星星大 */
+  .big-star{font-size:64px;filter:drop-shadow(0 4px 8px rgba(255,180,0,.4));display:inline-block;transition:transform .3s;}
+  .big-star.on{animation:pop .5s cubic-bezier(.2,.8,.2,1);}
+  .big-star.off{filter:grayscale(1) opacity(.3);}
+  @keyframes pop{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+  /* 老师气泡 */
+  .bubble{background:#fff;border-radius:20px;padding:14px 18px;font-size:16px;color:#475569;position:relative;border:3px solid #FFD8B3;line-height:1.6;}
+  /* 关卡卡 */
+  .level-card{
+    border-radius:28px;padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);border:4px solid rgba(255,255,255,.6);
+  }
+  .level-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.15);}
+  .level-card.locked{filter:grayscale(.6) opacity(.7);cursor:not-allowed;}
+  .level-card.locked:hover{transform:none;}
+  /* 彩屑 */
+  .confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:100;pointer-events:none;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+  /* 进度条 */
+  .progress-bar{height:14px;background:#FFE9F2;border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#FF8CB8,#FFA94D,#FFD93D);border-radius:99px;transition:width .4s cubic-bezier(.2,.8,.2,1);}
+  /* 连线题 */
+  .dot{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;cursor:pointer;transition:transform .2s;box-shadow:0 4px 0 rgba(0,0,0,.15);user-select:none;}
+  .dot:hover{transform:scale(1.08);}
+  .dot.selected{transform:scale(1.15);box-shadow:0 0 0 4px #fff,0 0 0 8px currentColor;}
+  .dot.matched{opacity:.5;pointer-events:none;}
+  #lineSvg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+  /* 火箭 */
+  @keyframes rocketFly{0%{transform:translateX(-100px) rotate(-20deg);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(calc(100vw + 100px)) rotate(-20deg);opacity:0}}
+  .rocket-fly{position:fixed;top:30%;left:0;font-size:60px;z-index:200;animation:rocketFly 1.5s ease-in-out forwards;pointer-events:none;}
+  /* 数射线 */
+  .ray-num{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #4D96FF;display:flex;align-items:center;justify-content:center;font-weight:800;color:#4D96FF;font-size:16px;}
+  .ray-num.unknown{background:#FFD93D;border-color:#FFA94D;color:#fff;}
+  /* 房子 */
+  .house{background:#fff;border:3px solid #FFA94D;border-radius:16px;padding:14px;position:relative;box-shadow:0 4px 0 #FFA94D;}
+  .house::before{content:"";position:absolute;top:-22px;left:50%;transform:translateX(-50%);border-left:50px solid transparent;border-right:50px solid transparent;border-bottom:22px solid #FF6B6B;}
+  .house-roof-top{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-size:28px;}
+  /* 输入框 */
+  .mini-input{
+    width:60px;height:44px;border-radius:10px;border:3px solid #FFD8B3;background:#FFF8F0;
+    text-align:center;font-size:22px;font-weight:800;color:#FF6B9D;outline:none;
+  }
+  .mini-input:focus{border-color:#FF8CB8;}
+  .mini-input.correct{border-color:#6BCB77;background:#F0FBF2;color:#2EA043;}
+  .mini-input.wrong{border-color:#FF6B6B;background:#FFF0F0;color:#FF6B6B;}
+  /* 比大小 */
+  .cmp-op{
+    width:70px;height:70px;border-radius:20px;font-size:36px;font-weight:900;
+    background:#fff;border:3px solid #E2E8F0;color:#475569;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;transition:all .2s;
+  }
+  .cmp-op:hover{border-color:#4D96FF;}
+  .cmp-op.selected{border-color:#4D96FF;background:#E8F2FF;color:#4D96FF;transform:scale(1.08);}
+  .cmp-op.correct{border-color:#6BCB77;background:#EAFBED;color:#2EA043;}
+  .cmp-op.wrong{border-color:#FF6B6B;background:#FFEFEF;color:#FF6B6B;}
+  /* 成就章 */
+  .medal{
+    width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#FFE88A,#FFB800);
+    display:flex;align-items:center;justify-content:center;font-size:80px;
+    box-shadow:0 0 0 10px #fff,0 0 0 14px #FFB800,0 12px 40px rgba(255,180,0,.5);
+    animation:medalPop .8s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes medalPop{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+  /* 星星飞入 */
+  @keyframes starFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+  .star-fly{position:fixed;font-size:32px;z-index:300;pointer-events:none;animation:starFly .8s ease-in forwards;}
+  .hidden{display:none!important;}
+  /* 题目文本中的数字样式 */
+  .eq-num{font-size:32px;font-weight:900;color:#4D96FF;font-family:'SF Mono','Menlo',monospace;}
+  .eq-op{font-size:32px;font-weight:900;color:#FF6B9D;margin:0 6px;font-family:'SF Mono',monospace;}
+  .eq-eq{font-size:32px;font-weight:900;color:#94A3B8;margin:0 8px;}
+  /* 老师头像 */
+  .teacher-avatar{
+    width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,#FFD1DC,#FFB8D0);
+    display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0;
+    border:4px solid #fff;box-shadow:0 4px 12px rgba(255,107,157,.3);
+  }
+  /* 滚动题组 */
+  .q-block{background:#FFFDF8;border-radius:18px;padding:16px;border:2px solid #FFE9D0;}
+  .q-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 0;}
+  /* 小标签 */
+  .tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;}
+</style>
+</head>
+<body>
+<a id="hubBackBtn" href="学而思一年级数学思维游戏合集.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,138,61,.6);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:#ff6b35;text-decoration:none;box-shadow:0 4px 12px rgba(255,107,53,.2);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(255,107,53,.3)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(255,107,53,.2)'">🏠 返回合集</a>
+
+<!-- 背景装饰 -->
+<div class="floating twinkle" style="top:8%;left:5%;font-size:28px;">⭐</div>
+<div class="floating float2 twinkle" style="top:15%;right:8%;font-size:22px;animation-delay:1s;">✨</div>
+<div class="floating twinkle" style="top:40%;left:3%;font-size:20px;animation-delay:.5s;">🌟</div>
+<div class="floating float2 twinkle" style="top:60%;right:5%;font-size:26px;animation-delay:1.5s;">💫</div>
+<div class="floating twinkle" style="bottom:20%;left:8%;font-size:24px;animation-delay:2s;">✨</div>
+<div class="floating float2 twinkle" style="bottom:10%;right:10%;font-size:20px;animation-delay:.8s;">⭐</div>
+<div class="floating" style="top:25%;left:90%;font-size:32px;">🎈</div>
+<div class="floating float2" style="bottom:30%;left:92%;font-size:28px;animation-delay:2s;">🎀</div>
+<div class="floating" style="top:70%;left:4%;font-size:30px;animation-delay:1.2s;">🍎</div>
+
+<div id="app" class="relative z-10 max-w-3xl mx-auto px-4 py-6 pb-10">
+
+  <!-- 顶部 -->
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2">
+      <span class="text-3xl">🧮</span>
+      <h1 class="text-xl md:text-2xl font-black text-[#FF6B9D]">乐乐老师加法小课堂</h1>
+    </div>
+    <button id="topHomeBtn" onclick="show('home')" class="btn btn-gray !py-2 !px-4 !text-sm !shadow-[0_3px_0_#cbd5e1] hidden">🏠 首页</button>
+  </div>
+
+  <!-- 首页 -->
+  <div id="page-home">
+    <div class="card p-6 md:p-8 mb-6 text-center relative overflow-hidden">
+      <div class="absolute -top-8 -right-8 text-[120px] opacity-10">➕</div>
+      <div class="flex items-center gap-4 mb-4 justify-center">
+        <div class="teacher-avatar">👩‍🏫</div>
+        <div class="text-left">
+          <div class="text-sm text-slate-500">欢迎来到</div>
+          <div class="text-2xl md:text-3xl font-black text-[#FF6B9D]">我会算一算 · 加法</div>
+        </div>
+      </div>
+      <p class="text-slate-600 text-base md:text-lg leading-relaxed">
+        小朋友们好！我是乐乐老师 👋<br>
+        这节课我们一起认识"凑十好朋友"，学会<b class="text-[#FF6B9D]">凑十法</b>，<br>
+        让加法算得又对又快！🚀
+      </p>
+      <div class="grid grid-cols-3 gap-3 mt-5">
+        <div class="bg-pink-50 rounded-2xl p-3 border-2 border-pink-200">
+          <div class="text-2xl mb-1">⭐</div>
+          <div class="text-xs text-slate-500">总星星</div>
+          <div class="text-2xl font-black text-pink-500" id="homeStars">0</div>
+        </div>
+        <div class="bg-orange-50 rounded-2xl p-3 border-2 border-orange-200">
+          <div class="text-2xl mb-1">🏆</div>
+          <div class="text-xs text-slate-500">总积分</div>
+          <div class="text-2xl font-black text-orange-500" id="homeScore">0</div>
+        </div>
+        <div class="bg-blue-50 rounded-2xl p-3 border-2 border-blue-200">
+          <div class="text-2xl mb-1">✅</div>
+          <div class="text-xs text-slate-500">正确率</div>
+          <div class="text-2xl font-black text-blue-500" id="homeAcc">--</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="text-lg font-black text-slate-700 mb-3 flex items-center gap-2">🗺️ 学习地图</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="levelGrid"></div>
+
+    <div class="mt-6 text-center">
+      <button onclick="resetProgress()" class="text-sm text-slate-400 underline hover:text-slate-600">🔄 重置学习进度</button>
+    </div>
+  </div>
+
+  <!-- 关卡页 -->
+  <div id="page-level" class="hidden">
+    <div class="flex items-center justify-between mb-3">
+      <button onclick="show('home')" class="btn btn-gray !py-2 !px-4 !text-sm !shadow-[0_3px_0_#cbd5e1]">← 返回</button>
+      <div class="flex items-center gap-3 text-sm font-bold text-slate-600">
+        <span>⭐ <span id="curStars">0</span></span>
+        <span>🏆 <span id="curScore">0</span></span>
+      </div>
+    </div>
+    <div class="mb-3">
+      <div class="flex justify-between text-sm font-bold text-slate-600 mb-1">
+        <span id="levelTitle">关卡</span>
+        <span id="qProgress">1/5</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <!-- 老师提示 -->
+    <div class="flex gap-3 items-start mb-4 px-1">
+      <div class="teacher-avatar !w-12 !h-12 !text-2xl">👩‍🏫</div>
+      <div class="bubble flex-1" id="teacherHint">提示</div>
+    </div>
+
+    <!-- 题目区 -->
+    <div class="card p-5 md:p-6 mb-4" id="questionArea"></div>
+
+    <!-- 答案反馈 -->
+    <div id="feedback" class="hidden mb-4"></div>
+
+    <!-- 操作区 -->
+    <div id="actionArea" class="text-center"></div>
+  </div>
+
+  <!-- 结算页 -->
+  <div id="page-result" class="hidden text-center">
+    <div class="card p-8">
+      <div class="text-5xl mb-4">🎉</div>
+      <h2 class="text-3xl font-black text-[#FF6B9D] mb-2" id="resultTitle">太棒啦！</h2>
+      <p class="text-slate-500 mb-5" id="resultSub">你完成了这一关！</p>
+      <div class="flex justify-center gap-4 mb-5" id="resultStars"></div>
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-pink-50 rounded-2xl p-3"><div class="text-xs text-slate-500">本关得分</div><div class="text-2xl font-black text-pink-500" id="rScore">0</div></div>
+        <div class="bg-green-50 rounded-2xl p-3"><div class="text-xs text-slate-500">答对题数</div><div class="text-2xl font-black text-green-500" id="rRight">0</div></div>
+        <div class="bg-blue-50 rounded-2xl p-3"><div class="text-xs text-slate-500">正确率</div><div class="text-2xl font-black text-blue-500" id="rAcc">0%</div></div>
+      </div>
+      <div class="flex gap-3 justify-center flex-wrap">
+        <button onclick="show('home')" class="btn btn-gray">🏠 回首页</button>
+        <button onclick="retryLevel()" class="btn btn-orange">🔁 再做一次</button>
+        <button id="nextBtn" onclick="nextLevel()" class="btn btn-primary">➡️ 下一关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 总通关庆祝 -->
+  <div id="page-final" class="hidden text-center">
+    <div class="card p-8">
+      <div class="medal mx-auto mb-5">🏅</div>
+      <h2 class="text-3xl font-black text-[#FFA94D] mb-2">加法小达人！</h2>
+      <p class="text-slate-600 mb-5">恭喜你完成了乐乐老师全部加法课程！<br>你已经成为一位了不起的计算小能手啦～</p>
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-pink-50 rounded-2xl p-3"><div class="text-xs text-slate-500">总星星</div><div class="text-2xl font-black text-pink-500" id="fStars">0</div></div>
+        <div class="bg-orange-50 rounded-2xl p-3"><div class="text-xs text-slate-500">总积分</div><div class="text-2xl font-black text-orange-500" id="fScore">0</div></div>
+        <div class="bg-blue-50 rounded-2xl p-3"><div class="text-xs text-slate-500">总正确率</div><div class="text-2xl font-black text-blue-500" id="fAcc">0%</div></div>
+      </div>
+      <div class="flex gap-3 justify-center flex-wrap">
+        <button onclick="show('home')" class="btn btn-primary">🏠 回到首页</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============ 数据 ============
+const LEVELS = [
+  {
+    id:0, title:'🌸 第一关：凑十好朋友', color:'#FF8CB8', bg:'linear-gradient(135deg,#FFE4EF,#FFD1DC)',
+    icon:'🤝', intro:'哪两个数相加等于10？',
+    hint:'小朋友你好！要想算得快，先要认识"凑十好朋友"：1和9，2和8，3和7，4和6，5和5！快把它们连起来吧～',
+    type:'connect',
+    items:[
+      {title:'连一连：把凑十好朋友用线连起来', left:[1,4,2,7,5,6,3,8,9], right:[2,6,5,1,7,4,8,3,9]},
+    ]
+  },
+  {
+    id:1, title:'✨ 第二关：凑十小能手', color:'#FFA94D', bg:'linear-gradient(135deg,#FFF0D6,#FFD8A8)',
+    icon:'🎯', intro:'经典凑十算一算',
+    hint:'记住好朋友：1+9=10，2+8=10，3+7=10，4+6=10，5+5=10。连加的时候，先找好朋友凑成10，再加剩下的数！',
+    type:'calc',
+    items:[
+      {eq:'1+9', a:10},
+      {eq:'2+8', a:10},
+      {eq:'3+7', a:10},
+      {eq:'4+6', a:10},
+      {eq:'5+5', a:10},
+      {eq:'1+2+3+4+5+6+7+8+9+10', a:55},
+    ]
+  },
+  {
+    id:2, title:'🚀 第三关：数射线跳一跳', color:'#4D96FF', bg:'linear-gradient(135deg,#E0EEFF,#B8DCFF)',
+    icon:'📏', intro:'在数射线上做加法',
+    hint:'数射线上每一个小格子代表1，从第一个数开始往后跳几格就是加几！',
+    type:'ray',
+    items:[
+      {start:12, jumps:5, ans:17}, // 12+5
+      {start:11, jumps:2, ans:13}, // 11+2
+      {start:10, jumps:9, ans:19}, // 10+9
+      {start:12, jumps:7, ans:19}, // 12+7
+      {start:17, jumps:3, ans:20}, // 17+3
+    ]
+  },
+  {
+    id:3, title:'⚡ 第四关：凑十巧算快如闪电', color:'#6BCB77', bg:'linear-gradient(135deg,#DFF7E3,#B8E6BF)',
+    icon:'⚡', intro:'用凑十法快速算',
+    hint:'看到9就想到1，看到8想到2，把另一个数拆一下凑成10，再加剩下的！比如9+3=9+1+2=12，是不是很快？',
+    type:'calc',
+    items:[
+      {eq:'10+9', a:19},
+      {eq:'7+8', a:15},
+      {eq:'9+3', a:12},
+      {eq:'10+4', a:14},
+      {eq:'9+9', a:18},
+      {eq:'8+1+9', a:18},
+      {eq:'4+7+6', a:17},
+      {eq:'5+9+5', a:19},
+      {eq:'1+9+3', a:13},
+    ]
+  },
+  {
+    id:4, title:'🏠 第五关：小动物的家', color:'#B088F9', bg:'linear-gradient(135deg,#EFE3FC,#D6C0F7)',
+    icon:'🐰', intro:'加法计算我最行',
+    hint:'一个一个慢慢算，别着急。凑十法记得用上哦——先找好朋友凑成10，再加剩下的数！',
+    type:'calc',
+    items:[
+      // 三列24道题（来自PDF第6、7题）
+      {eq:'1+3',a:4},{eq:'3+3',a:6},{eq:'2+4',a:6},
+      {eq:'2+1',a:3},{eq:'2+3',a:5},{eq:'1+6',a:7},
+      {eq:'4+1',a:5},{eq:'3+4',a:7},{eq:'2+5',a:7},
+      {eq:'5+2',a:7},{eq:'0+7',a:7},{eq:'4+3',a:7},
+      {eq:'6+1',a:7},{eq:'3+2',a:5},{eq:'0+6',a:6},
+      {eq:'6+2',a:8},{eq:'6+3',a:9},{eq:'3+5',a:8},
+      {eq:'4+4',a:8},{eq:'4+5',a:9},{eq:'3+6',a:9},
+      {eq:'7+1',a:8},{eq:'2+6',a:8},{eq:'2+7',a:9},
+      // 小动物房子（PDF第7题）
+      {eq:'5+10',a:15},{eq:'9+2',a:11},{eq:'9+6',a:15},
+      {eq:'9+7',a:16},{eq:'8+5',a:13},{eq:'4+8',a:12},
+      {eq:'7+6',a:13},{eq:'5+8',a:13},{eq:'9+9',a:18},
+      {eq:'6+7',a:13},{eq:'4+9',a:13},{eq:'7+7',a:14},
+    ]
+  },
+  {
+    id:5, title:'⚖️ 第六关：算式比大小', color:'#FF6B6B', bg:'linear-gradient(135deg,#FFE4E4,#FFB8B8)',
+    icon:'📊', intro:'比一比哪边大',
+    hint:'先算两边的答案，再比大小。大于号张大嘴巴朝大数，小于号尖尖对小数，两边相等就用等号！',
+    type:'compare',
+    items:[
+      {left:'8+9',right:'7+8', a:'>'},
+      {left:'8+2',right:'5+5', a:'='},
+      {left:'4+9',right:'7+7', a:'<'},
+      {left:'7+6',right:'15+4', a:'<'},
+      {left:'9+3',right:'8+4', a:'='},
+    ]
+  },
+  {
+    id:6, title:'🧩 第七关：神奇等式大挑战', color:'#FFD93D', bg:'linear-gradient(135deg,#FFF7CC,#FFE88A)',
+    icon:'🔮', intro:'方框填数+等式平衡',
+    hint:'最后一关啦！方框里藏着神秘的数字，我们算一算让两边相等。记住：等号就像天平，两边要一样重！',
+    type:'mixed',
+    items:[
+      // PDF第8/11题：方框填数（简单版）
+      {type:'fill', eq:'13+4',a:17},
+      {type:'fill', eq:'3+9',a:12},
+      {type:'fill', eq:'6+8',a:14},
+      {type:'fill', eq:'2+9',a:11},
+      {type:'fill', eq:'4+7',a:11},
+      {type:'fill', eq:'8+5',a:13},
+      {type:'fill', eq:'11+2',a:13},
+      // PDF第12题：等式平衡
+      {type:'balance', nums:[2,3,4,5,6,7]}, // 2+7=3+6=4+5
+    ]
+  },
+];
+
+// ============ 状态 ============
+let state = load() || {stars:{},score:0,totalQ:0,totalRight:0};
+let curLevel = null;
+let curQIdx = 0;
+let curRight = 0;
+let curScore = 0;
+let curAnswer = null;
+let answered = false;
+
+function save(){localStorage.setItem('mj-add-lele',JSON.stringify(state));}
+function load(){try{return JSON.parse(localStorage.getItem('mj-add-lele'))}catch(e){return null}}
+function resetProgress(){if(confirm('确定要重置所有进度吗？')){state={stars:{},score:0,totalQ:0,totalRight:0};save();renderHome();show('home');}}
+
+function getLevelStars(lid){return state.stars[lid]||0;}
+function isUnlocked(lid){if(lid===0)return true;return getLevelStars(lid-1)>=1;}
+
+// ============ 路由 ============
+function show(page){
+  ['home','level','result','final'].forEach(p=>{
+    document.getElementById('page-'+p).classList.add('hidden');
+  });
+  document.getElementById('page-'+page).classList.remove('hidden');
+  document.getElementById('topHomeBtn').classList.toggle('hidden', page==='home');
+  if(page==='home')renderHome();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============ 首页 ============
+function renderHome(){
+  document.getElementById('homeStars').textContent = Object.values(state.stars).reduce((a,b)=>a+b,0);
+  document.getElementById('homeScore').textContent = state.score;
+  document.getElementById('homeAcc').textContent = state.totalQ?Math.round(state.totalRight/state.totalQ*100)+'%':'--';
+
+  const grid=document.getElementById('levelGrid');
+  grid.innerHTML='';
+  LEVELS.forEach((lv,idx)=>{
+    const unlocked = isUnlocked(idx);
+    const stars = getLevelStars(idx);
+    const starsHtml = [1,2,3].map(i=>`<span class="text-xl ${i<=stars?'':'grayscale opacity-30'}">⭐</span>`).join('');
+    const el = document.createElement('div');
+    el.className='level-card';
+    if(!unlocked)el.classList.add('locked');
+    el.style.background = lv.bg;
+    el.innerHTML = `
+      <div class="text-4xl mb-1">${unlocked?lv.icon:'🔒'}</div>
+      <div class="font-black text-slate-800 text-sm md:text-base leading-tight mb-1">${lv.title}</div>
+      <div class="text-xs text-slate-600 mb-2">${lv.intro}</div>
+      <div>${starsHtml}</div>
+    `;
+    if(unlocked) el.onclick=()=>startLevel(idx);
+    grid.appendChild(el);
+  });
+}
+
+// ============ 关卡 ============
+function startLevel(lid){
+  curLevel = LEVELS[lid];
+  curQIdx = 0;
+  curRight = 0;
+  curScore = 0;
+  curAnswer = null;
+  answered = false;
+  show('level');
+  document.getElementById('levelTitle').textContent = curLevel.title;
+  renderQuestion();
+}
+
+function retryLevel(){startLevel(curLevel.id);}
+function nextLevel(){
+  if(curLevel.id+1<LEVELS.length)startLevel(curLevel.id+1);
+  else showFinal();
+}
+
+function renderQuestion(){
+  answered=false;
+  curAnswer=null;
+  const totalQ = getTotalQ();
+  document.getElementById('qProgress').textContent = `${curQIdx+1}/${totalQ}`;
+  document.getElementById('progressFill').style.width = ((curQIdx)/totalQ*100)+'%';
+  document.getElementById('curStars').textContent = curRight;
+  document.getElementById('curScore').textContent = curScore;
+  document.getElementById('teacherHint').textContent = curLevel.hint;
+  document.getElementById('feedback').classList.add('hidden');
+
+  const area = document.getElementById('questionArea');
+  const act = document.getElementById('actionArea');
+  area.innerHTML='';act.innerHTML='';
+
+  const q = getCurrentQ();
+  if(!q){finishLevel();return;}
+
+  if(curLevel.type==='connect')renderConnect(area,act,q);
+  else if(curLevel.type==='calc')renderCalc(area,act,q);
+  else if(curLevel.type==='ray')renderRay(area,act,q);
+  else if(curLevel.type==='compare')renderCompare(area,act,q);
+  else if(curLevel.type==='mixed')renderMixed(area,act,q);
+}
+
+function getTotalQ(){
+  if(curLevel.type==='connect')return curLevel.items.length;
+  if(curLevel.type==='mixed'){
+    return curLevel.items.filter(i=>i.type!=='balance').length + 1;
+  }
+  return curLevel.items.length;
+}
+
+function getCurrentQ(){
+  if(curLevel.type==='connect')return curLevel.items[curQIdx];
+  if(curLevel.type==='mixed'){
+    // balance题最后
+    const fills=curLevel.items.filter(i=>i.type==='fill');
+    if(curQIdx<fills.length)return fills[curQIdx];
+    return curLevel.items.find(i=>i.type==='balance');
+  }
+  return curLevel.items[curQIdx];
+}
+
+// ---------- 连线题 ----------
+function renderConnect(area,act,q){
+  area.innerHTML = `
+    <div class="text-center mb-4">
+      <div class="inline-block tag bg-pink-100 text-pink-600 mb-2">第 ${curQIdx+1} 题</div>
+      <div class="text-xl md:text-2xl font-black text-slate-700">${q.title}</div>
+    </div>
+    <div class="relative" id="connectWrap" style="min-height:220px;">
+      <svg id="lineSvg"></svg>
+      <div class="grid grid-cols-2 gap-x-6 md:gap-x-16 gap-y-3" id="connectDots">
+      </div>
+    </div>
+  `;
+  const dots = document.getElementById('connectDots');
+  const colors=['#FF6B9D','#FFA94D','#FFD93D','#6BCB77','#4D96FF','#B088F9','#FF6B6B','#8DDBE0','#C084FC'];
+  const pairMap = {1:9,2:8,3:7,4:6,5:5,6:4,7:3,8:2,9:1};
+  const matched=new Set();
+  let selected=null;
+  const lines=[];
+
+  function addDot(v,side){
+    const d=document.createElement('div');
+    d.className='dot';
+    d.style.background=colors[v-1];
+    d.style.color='#fff';
+    d.style.justifySelf=side==='left'?'end':'start';
+    d.textContent=v;
+    d.dataset.val=v;
+    d.dataset.side=side;
+    d.onclick=()=>{
+      if(d.classList.contains('matched'))return;
+      if(selected===d){d.classList.remove('selected');selected=null;return;}
+      if(!selected){d.classList.add('selected');selected=d;return;}
+      // 两个都选了
+      if(selected.dataset.side===d.dataset.side){
+        selected.classList.remove('selected');d.classList.add('selected');selected=d;return;
+      }
+      const a=parseInt(selected.dataset.val), b=parseInt(d.dataset.val);
+      drawLine(selected,d, pairMap[a]===b?'#6BCB77':'#FF6B6B');
+      if(pairMap[a]===b){
+        selected.classList.add('matched');d.classList.add('matched');
+        matched.add(a);matched.add(b);
+        selected.classList.remove('selected');d.classList.remove('selected');
+        selected=null;
+        curRight++;curScore+=10;
+        document.getElementById('curStars').textContent=curRight;
+        document.getElementById('curScore').textContent=curScore;
+        miniCorrect();
+        if(matched.size>=10){setTimeout(()=>nextQuestion(),800);}
+      }else{
+        const wrong1=selected,wrong2=d;
+        setTimeout(()=>{
+          wrong1.classList.remove('selected');wrong2.classList.remove('selected');
+          // 移除错误线
+          const last=lines.pop();if(last)last.remove();
+          showWrong('哎呀，再想想～ 1+9=10, 2+8=10, 3+7=10, 4+6=10, 5+5=10哦！');
+        },600);
+        selected=null;
+      }
+    };
+    dots.appendChild(d);
+  }
+  q.left.forEach(v=>addDot(v,'left'));
+  q.right.forEach(v=>addDot(v,'right'));
+
+  // 重设格子让左右两列
+  dots.style.gridTemplateColumns='1fr 1fr';
+
+  function drawLine(d1,d2,color){
+    const svg=document.getElementById('lineSvg');
+    const wrap=document.getElementById('connectWrap').getBoundingClientRect();
+    const r1=d1.getBoundingClientRect(),r2=d2.getBoundingClientRect();
+    const x1=r1.left+r1.width/2-wrap.left,y1=r1.top+r1.height/2-wrap.top;
+    const x2=r2.left+r2.width/2-wrap.left,y2=r2.top+r2.height/2-wrap.top;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+    line.setAttribute('stroke',color);line.setAttribute('stroke-width','5');
+    line.setAttribute('stroke-linecap','round');
+    svg.appendChild(line);lines.push(line);
+  }
+
+  act.innerHTML=`<button class="btn btn-gray" onclick="show('home')">先退出</button>`;
+}
+
+// ---------- 计算填空题 ----------
+function renderCalc(area,act,q){
+  area.innerHTML = `
+    <div class="text-center mb-4">
+      <div class="inline-block tag bg-orange-100 text-orange-600 mb-2">第 ${curQIdx+1} 题</div>
+      <div class="text-lg text-slate-500 mb-3">算一算，答案是多少？</div>
+      <div class="flex items-center justify-center gap-2 flex-wrap text-[28px] md:text-[36px] font-black" id="eqLine"></div>
+    </div>
+    <div class="text-center mt-6"><div class="answer-box" id="ansBox">?</div></div>
+  `;
+  // 写算式
+  const eqLine=document.getElementById('eqLine');
+  const tokens=q.eq.split(/(\+|=)/);
+  // 不要等号右边
+  let eq='';
+  const parts=q.eq.split('+');
+  parts.forEach((p,i)=>{
+    eq+=`<span class="eq-num">${p.trim()}</span>`;
+    if(i<parts.length-1)eq+=`<span class="eq-op">+</span>`;
+  });
+  eqLine.innerHTML=eq+`<span class="eq-eq">=</span>`;
+
+  curAnswer='';
+  const ansBox=document.getElementById('ansBox');
+  ansBox.textContent='?';
+
+  act.innerHTML=buildNumpad(()=>{
+    if(curAnswer==='')return;
+    checkAnswer(parseInt(curAnswer)===q.a,q.a+'');
+  });
+  bindNumpad(ansBox);
+}
+
+// ---------- 数射线 ----------
+function renderRay(area,act,q){
+  // 显示start到start+jumps+2的范围
+  const start=q.start, jumps=q.jumps, ans=q.ans;
+  const end=ans+2;
+  const minN=Math.max(0,start-2);
+  const maxN=ans+2;
+  const nums=[];
+  for(let i=minN;i<=maxN;i++)nums.push(i);
+
+  area.innerHTML=`
+    <div class="text-center mb-4">
+      <div class="inline-block tag bg-blue-100 text-blue-600 mb-2">第 ${curQIdx+1} 题</div>
+      <div class="text-lg text-slate-500 mb-2">看数射线做加法，跳到几？</div>
+      <div class="text-2xl md:text-3xl font-black text-[#4D96FF]">${start} + ${jumps} = ?</div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 overflow-x-auto">
+      <svg id="raySvg" viewBox="0 0 ${nums.length*44} 120" style="width:100%;min-width:${nums.length*40}px;height:120px;"></svg>
+    </div>
+    <div class="text-center mt-5"><div class="answer-box" id="ansBox">?</div></div>
+  `;
+
+  // 画射线
+  const svg=document.getElementById('raySvg');
+  const W=nums.length*44;
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',20);line.setAttribute('y1',60);
+  line.setAttribute('x2',W-10);line.setAttribute('y2',60);
+  line.setAttribute('stroke','#94A3B8');line.setAttribute('stroke-width','3');
+  svg.appendChild(line);
+  // 箭头
+  const arrow=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  arrow.setAttribute('points',`${W-10},60 ${W-20},54 ${W-20},66`);
+  arrow.setAttribute('fill','#94A3B8');svg.appendChild(arrow);
+
+  nums.forEach((n,i)=>{
+    const x=22+i*44;
+    const tk=document.createElementNS('http://www.w3.org/2000/svg','line');
+    tk.setAttribute('x1',x);tk.setAttribute('y1',55);tk.setAttribute('x2',x);tk.setAttribute('y2',65);
+    tk.setAttribute('stroke','#94A3B8');tk.setAttribute('stroke-width','2');svg.appendChild(tk);
+    const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('x',x);tx.setAttribute('y',90);tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('font-size','14');tx.setAttribute('font-weight','700');tx.setAttribute('fill','#4D96FF');
+    tx.setAttribute('font-family','SF Mono, Menlo, monospace');
+    tx.textContent=n;svg.appendChild(tx);
+  });
+  // 起点圆
+  const i0=nums.indexOf(start);
+  const sx=22+i0*44;
+  const startC=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  startC.setAttribute('cx',sx);startC.setAttribute('cy',60);startC.setAttribute('r','8');
+  startC.setAttribute('fill','#FF6B9D');svg.appendChild(startC);
+  // 跳跃弧线
+  const i1=nums.indexOf(ans);
+  const ex=22+i1*44;
+  for(let k=0;k<jumps;k++){
+    const x1=22+(i0+k)*44;
+    const x2=22+(i0+k+1)*44;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M ${x1+3} 60 Q ${(x1+x2)/2} 30 ${x2-3} 60`);
+    p.setAttribute('stroke','#FFA94D');p.setAttribute('stroke-width','3');
+    p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');
+    svg.appendChild(p);
+    // 箭头
+    const ah=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    ah.setAttribute('points',`${x2-3},60 ${x2-10},54 ${x2-10},62`);
+    ah.setAttribute('fill','#FFA94D');svg.appendChild(ah);
+  }
+  // 终点？（问号）
+  const endC=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  endC.setAttribute('cx',ex);endC.setAttribute('cy',60);endC.setAttribute('r','10');
+  endC.setAttribute('fill','#FFD93D');endC.setAttribute('stroke','#FFA94D');endC.setAttribute('stroke-width','3');
+  svg.appendChild(endC);
+  const qm=document.createElementNS('http://www.w3.org/2000/svg','text');
+  qm.setAttribute('x',ex);qm.setAttribute('y',65);qm.setAttribute('text-anchor','middle');
+  qm.setAttribute('font-size','14');qm.setAttribute('font-weight','900');qm.setAttribute('fill','#fff');
+  qm.textContent='?';svg.appendChild(qm);
+
+  curAnswer='';
+  const ansBox=document.getElementById('ansBox');
+  ansBox.textContent='?';
+  act.innerHTML=buildNumpad(()=>{
+    if(curAnswer==='')return;
+    checkAnswer(parseInt(curAnswer)===ans,ans+'');
+  });
+  bindNumpad(ansBox);
+}
+
+// ---------- 比大小 ----------
+function renderCompare(area,act,q){
+  area.innerHTML=`
+    <div class="text-center mb-4">
+      <div class="inline-block tag bg-red-100 text-red-500 mb-2">第 ${curQIdx+1} 题</div>
+      <div class="text-lg text-slate-500 mb-3">圆圈里应该填哪个符号？</div>
+    </div>
+    <div class="flex items-center justify-center gap-3 md:gap-4 flex-wrap text-2xl md:text-4xl font-black mb-2">
+      <div class="bg-white px-4 py-3 rounded-2xl border-3 border-red-200" style="border:3px solid #FFC0B8;">
+        <span class="eq-num">${q.left.split('+')[0]}</span><span class="eq-op">+</span><span class="eq-num">${q.left.split('+')[1]}</span>
+      </div>
+      <div class="cmp-op" data-op=">">&gt;</div>
+      <div class="bg-white px-4 py-3 rounded-2xl" style="border:3px solid #FFC0B8;">
+        <span class="eq-num">${q.right.split('+')[0]}</span><span class="eq-op">+</span><span class="eq-num">${q.right.split('+')[1]}</span>
+      </div>
+    </div>
+    <div class="text-center text-sm text-slate-400 mt-1">提示：先算左边和右边，再比较</div>
+  `;
+  // 计算两边答案做提示
+  const lv=eval(q.left),rv=eval(q.right);
+  const ops=area.querySelectorAll('.cmp-op');
+  let picked=null;
+  ops.forEach(b=>{
+    b.onclick=()=>{
+      if(answered)return;
+      ops.forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      picked=b.dataset.op;
+    };
+  });
+  act.innerHTML=`<button class="btn btn-primary" id="submitCmp">✓ 提交答案</button>`;
+  document.getElementById('submitCmp').onclick=()=>{
+    if(!picked){showWrong('请先点一个符号哦～');return;}
+    const correct = picked===q.a;
+    ops.forEach(b=>{
+      b.classList.remove('selected');
+      if(b.dataset.op===q.a)b.classList.add('correct');
+      else if(b.dataset.op===picked&&!correct)b.classList.add('wrong');
+    });
+    if(correct){checkAnswer(true,`${q.left} ${q.a} ${q.right}（${lv} ${q.a} ${rv}）`);}
+    else{checkAnswer(false,`${q.left} ${q.a} ${q.right}（${lv} ${q.a} ${rv}）`);}
+  };
+}
+
+// ---------- 混合题（方框填数 + 等式平衡） ----------
+function renderMixed(area,act,q){
+  if(q.type==='balance'){
+    // 等式平衡：把2,3,4,5,6,7填入□+□=□+□=□+□
+    area.innerHTML=`
+      <div class="text-center mb-4">
+        <div class="inline-block tag bg-yellow-200 text-yellow-700 mb-2">挑战题</div>
+        <div class="text-lg text-slate-500 mb-2">把 2、3、4、5、6、7 这几个数填到方框里，让等式成立</div>
+      </div>
+      <div class="flex items-center justify-center gap-2 md:gap-3 flex-wrap text-xl md:text-2xl font-black mb-6" id="balanceLine">
+        <div class="mini-input" data-idx="0"></div><span class="eq-op">+</span><div class="mini-input" data-idx="1"></div>
+        <span class="eq-eq">=</span>
+        <div class="mini-input" data-idx="2"></div><span class="eq-op">+</span><div class="mini-input" data-idx="3"></div>
+        <span class="eq-eq">=</span>
+        <div class="mini-input" data-idx="4"></div><span class="eq-op">+</span><div class="mini-input" data-idx="5"></div>
+      </div>
+      <div class="text-center text-sm text-slate-500 mb-2">👉 下面的数字点击填入方框：</div>
+      <div class="flex flex-wrap gap-2 justify-center mb-2" id="numPool"></div>
+    `;
+    const pool=document.getElementById('numPool');
+    const inputs=area.querySelectorAll('.mini-input');
+    let active=0;
+    const placed=[null,null,null,null,null,null];
+    const used=new Set();
+
+    function refreshActive(){
+      inputs.forEach((x,i)=>{
+        x.style.outline='';
+        if(i===active&&placed[i]===null)x.style.outline='3px solid #FFD93D';
+      });
+    }
+    refreshActive();
+
+    inputs.forEach((x,i)=>{
+      x.onclick=()=>{if(placed[i]!==null){used.delete(placed[i]);placed[i]=null;x.value='';x.classList.remove('correct','wrong');refreshPool();}active=i;refreshActive();};
+    });
+
+    function refreshPool(){
+      pool.innerHTML='';
+      [2,3,4,5,6,7].forEach(n=>{
+        const b=document.createElement('button');
+        b.className='num-btn !w-14 !h-14 !text-2xl';
+        if(used.has(n)){b.style.opacity=.3;b.style.pointerEvents='none';}
+        b.textContent=n;
+        b.onclick=()=>{
+          if(used.has(n))return;
+          // 找到下一个空位置
+          let idx=active;
+          while(idx<6&&placed[idx]!==null)idx++;
+          if(idx>=6){showWrong('方框都填满啦，点方框可以重新填哦');return;}
+          placed[idx]=n;used.add(n);
+          inputs[idx].value=n;
+          inputs[idx].classList.remove('wrong');
+          // 跳到下一个空
+          let ni=idx+1;while(ni<6&&placed[ni]!==null)ni++;
+          active=Math.min(ni,5);
+          refreshPool();refreshActive();
+        };
+        pool.appendChild(b);
+      });
+    }
+    refreshPool();
+
+    act.innerHTML=`<button class="btn btn-primary" id="submitBal">✓ 提交答案</button>`;
+    document.getElementById('submitBal').onclick=()=>{
+      if(placed.some(x=>x===null)){showWrong('方框还没填完哦～');return;}
+      const s1=placed[0]+placed[1],s2=placed[2]+placed[3],s3=placed[4]+placed[5];
+      // 只要三对都是9就算对（顺序不限）
+      const pairs=[[placed[0],placed[1]],[placed[2],placed[3]],[placed[4],placed[5]]];
+      const sums=pairs.map(p=>p[0]+p[1]);
+      // 正确答案：每对和为9
+      const ok=sums.every(s=>s===9);
+      if(ok){
+        inputs.forEach(x=>x.classList.add('correct'));
+        checkAnswer(true,'2+7=3+6=4+5（都等于9）');
+      }else{
+        inputs.forEach(x=>x.classList.add('wrong'));
+        checkAnswer(false,'要让三个加法的和相等哦！最小配最大：2+7=3+6=4+5=9');
+      }
+    };
+    return;
+  }
+  // 普通fill
+  area.innerHTML=`
+    <div class="text-center mb-4">
+      <div class="inline-block tag bg-yellow-100 text-yellow-700 mb-2">第 ${curQIdx+1} 题</div>
+      <div class="text-lg text-slate-500 mb-3">把得数填在方框里</div>
+      <div class="flex items-center justify-center gap-2 flex-wrap text-[28px] md:text-[36px] font-black">
+        <span class="eq-num">${q.eq.split('+')[0]}</span><span class="eq-op">+</span><span class="eq-num">${q.eq.split('+')[1]}</span><span class="eq-eq">=</span>
+      </div>
+    </div>
+    <div class="text-center mt-4"><div class="answer-box" id="ansBox">?</div></div>
+  `;
+  curAnswer='';
+  const ansBox=document.getElementById('ansBox');
+  ansBox.textContent='?';
+  act.innerHTML=buildNumpad(()=>{
+    if(curAnswer==='')return;
+    checkAnswer(parseInt(curAnswer)===q.a,q.a+'');
+  });
+  bindNumpad(ansBox);
+}
+
+// ---------- 数字键盘 ----------
+function buildNumpad(onOk){
+  return `
+    <div class="card !p-3 !shadow-[0_4px_16px_rgba(100,80,150,.08)] max-w-[320px] mx-auto">
+      <div class="grid grid-cols-4 gap-2">
+        <button class="num-btn" data-n="1">1</button>
+        <button class="num-btn" data-n="2">2</button>
+        <button class="num-btn" data-n="3">3</button>
+        <button class="num-btn del" data-act="del">⌫</button>
+        <button class="num-btn" data-n="4">4</button>
+        <button class="num-btn" data-n="5">5</button>
+        <button class="num-btn" data-n="6">6</button>
+        <button class="num-btn op" data-act="clear">清空</button>
+        <button class="num-btn" data-n="7">7</button>
+        <button class="num-btn" data-n="8">8</button>
+        <button class="num-btn" data-n="9">9</button>
+        <button class="num-btn ok" data-act="ok" style="grid-row:span 2;">✓</button>
+        <button class="num-btn" data-n="0" style="grid-column:span 2;">0</button>
+      </div>
+    </div>
+  `;
+}
+function bindNumpad(ansBox){
+  document.querySelectorAll('#actionArea .num-btn').forEach(b=>{
+    b.onclick=()=>{
+      if(answered)return;
+      if(b.dataset.n!==undefined){
+        if(curAnswer.length>=3)return;
+        curAnswer+=b.dataset.n;
+      }else if(b.dataset.act==='del'){
+        curAnswer=curAnswer.slice(0,-1);
+      }else if(b.dataset.act==='clear'){
+        curAnswer='';
+      }else if(b.dataset.act==='ok'){
+        document.dispatchEvent(new Event('numok'));return;
+      }
+      ansBox.textContent=curAnswer===''?'?':curAnswer;
+      ansBox.classList.toggle('filled',curAnswer!=='');
+    };
+  });
+  document.onkeydown=(e)=>{
+    if(answered)return;
+    if(/^[0-9]$/.test(e.key)&&curAnswer.length<3){curAnswer+=e.key;}
+    else if(e.key==='Backspace'){curAnswer=curAnswer.slice(0,-1);}
+    else if(e.key==='Enter'){document.dispatchEvent(new Event('numok'));return;}
+    ansBox.textContent=curAnswer===''?'?':curAnswer;
+    ansBox.classList.toggle('filled',curAnswer!=='');
+  };
+  document.addEventListener('numok',window.__numokHandler=()=>{
+    if(curAnswer==='')return;
+    const q=getCurrentQ();
+    let ans;
+    if(curLevel.type==='calc')ans=q.a;
+    else if(curLevel.type==='ray')ans=q.ans;
+    else if(curLevel.type==='mixed')ans=q.a;
+    checkAnswer(parseInt(curAnswer)===ans,ans+'');
+  },{once:true});
+}
+
+// ---------- 判题 ----------
+function checkAnswer(ok,correctMsg){
+  answered=true;
+  state.totalQ++;
+  const fb=document.getElementById('feedback');
+  fb.classList.remove('hidden');
+  if(ok){
+    curRight++;curScore+=10;state.totalRight++;state.score+=10;
+    fb.innerHTML=`<div class="bg-green-50 border-3 border-green-300 rounded-2xl p-4 text-center" style="border:3px solid #86EFAC;">
+      <div class="text-3xl mb-1">🎉 答对啦！</div>
+      <div class="text-green-700 font-bold">${correctMsg}</div>
+    </div>`;
+    miniCorrect();
+    document.getElementById('curStars').textContent=curRight;
+    document.getElementById('curScore').textContent=curScore;
+    setTimeout(nextQuestion,1200);
+  }else{
+    fb.innerHTML=`<div class="bg-red-50 border-3 border-red-300 rounded-2xl p-4 text-center" style="border:3px solid #FCA5A5;">
+      <div class="text-3xl mb-1">💪 再想想</div>
+      <div class="text-red-600 font-bold">正确答案：${correctMsg}</div>
+    </div>`;
+    const ab=document.getElementById('ansBox');if(ab){ab.classList.add('wrong');setTimeout(()=>ab.classList.remove('wrong'),500);}
+    setTimeout(nextQuestion,1800);
+  }
+  save();
+}
+
+function showWrong(msg){
+  const fb=document.getElementById('feedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML=`<div class="bg-orange-50 border-3 border-orange-300 rounded-2xl p-3 text-center text-sm" style="border:3px solid #FDBA74;">
+    <span class="text-orange-700 font-bold">💡 ${msg}</span>
+  </div>`;
+  setTimeout(()=>{if(!answered)fb.classList.add('hidden');},1800);
+}
+
+function miniCorrect(){
+  // 火箭
+  const r=document.createElement('div');r.className='rocket-fly';r.textContent='🚀';document.body.appendChild(r);setTimeout(()=>r.remove(),1600);
+  // 小彩屑
+  for(let i=0;i<10;i++)setTimeout(()=>{
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=['#FF6B9D','#FFA94D','#FFD93D','#6BCB77','#4D96FF','#B088F9'][Math.floor(Math.random()*6)];
+    c.style.animation=`fall ${1.5+Math.random()}s linear forwards`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),2500);
+  },i*40);
+}
+
+function bigConfetti(){
+  for(let i=0;i<60;i++)setTimeout(()=>{
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=['#FF6B9D','#FFA94D','#FFD93D','#6BCB77','#4D96FF','#B088F9','#FF6B6B'][Math.floor(Math.random()*7)];
+    c.style.width=(6+Math.random()*8)+'px';c.style.height=(10+Math.random()*12)+'px';
+    c.style.animation=`fall ${2+Math.random()*2}s linear forwards`;
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
+  },i*30);
+}
+
+function nextQuestion(){
+  document.onkeydown=null;
+  curQIdx++;
+  if(curQIdx>=getTotalQ()){finishLevel();return;}
+  renderQuestion();
+}
+
+// ---------- 结算 ----------
+function finishLevel(){
+  const totalQ = getTotalQ();
+  let stars=1;
+  const rate=curRight/totalQ;
+  if(rate>=0.999)stars=3;
+  else if(rate>=0.75)stars=2;
+  else if(rate>=0.5)stars=1;
+  else stars=0;
+
+  // 更新
+  const prev=state.stars[curLevel.id]||0;
+  if(stars>prev)state.stars[curLevel.id]=stars;
+  save();
+
+  document.getElementById('rScore').textContent=curScore;
+  document.getElementById('rRight').textContent=`${curRight}/${totalQ}`;
+  document.getElementById('rAcc').textContent=Math.round(rate*100)+'%';
+
+  const rs=document.getElementById('resultStars');
+  rs.innerHTML='';
+  [1,2,3].forEach((i,k)=>{
+    const s=document.createElement('span');
+    s.className='big-star '+(i<=stars?'on':'off');
+    s.textContent='⭐';
+    s.style.animationDelay=(k*0.2)+'s';
+    rs.appendChild(s);
+  });
+
+  let title='太棒啦！',sub='你完成了这一关！';
+  if(stars===3){title='完美通关！🏆';sub='全部答对，太厉害啦！';bigConfetti();}
+  else if(stars===2){title='非常棒！🌟';sub='差一点点就全对啦，再练一次可以更棒！';}
+  else if(stars===1){title='继续加油！💪';sub='解锁下一关，多加练习更厉害！';}
+  else {title='再试一次吧 🤗';sub='没关系，跟着乐乐老师再学一遍～';}
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultSub').textContent=sub;
+
+  document.getElementById('nextBtn').style.display= (curLevel.id+1<LEVELS.length && stars>=1)?'':'none';
+
+  // 进度条最后一格
+  document.getElementById('progressFill').style.width='100%';
+  show('result');
+}
+
+function showFinal(){
+  const tstars=Object.values(state.stars).reduce((a,b)=>a+b,0);
+  document.getElementById('fStars').textContent=tstars;
+  document.getElementById('fScore').textContent=state.score;
+  document.getElementById('fAcc').textContent=state.totalQ?Math.round(state.totalRight/state.totalQ*100)+'%':'--';
+  bigConfetti();
+  show('final');
+}
+
+// 启动
+show('home');
+</script>
+</body>
+</html>

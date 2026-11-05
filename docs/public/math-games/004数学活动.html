@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>乐乐老师的数学活动课</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#a1c4fd 0%,#c2e9fb 50%,#fbc2eb 100%);min-height:100vh;overflow-x:hidden;position:relative}
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.container{max-width:800px;margin:0 auto;padding:16px;position:relative;z-index:1}
+.screen{display:none;animation:fadeIn .4s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.title-banner{text-align:center;padding:30px 16px 20px}
+.title-banner h1{font-size:34px;color:#fff;text-shadow:2px 2px 0 #5b9bd5,4px 4px 10px rgba(0,0,0,.2);margin-bottom:12px;letter-spacing:2px}
+.title-banner .subtitle{font-size:16px;color:#fff;background:rgba(255,255,255,.3);padding:6px 18px;border-radius:20px;display:inline-block;backdrop-filter:blur(4px)}
+.teacher-card{background:rgba(255,255,255,.95);border-radius:24px;padding:20px;margin-bottom:20px;box-shadow:0 10px 30px rgba(91,155,213,.2);display:flex;align-items:center;gap:14px}
+.teacher-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#ffd89b,#ff9a9e);display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;box-shadow:0 4px 12px rgba(255,154,158,.4)}
+.teacher-say{flex:1;font-size:16px;line-height:1.6;color:#444}
+.teacher-say b{color:#e85d75}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:14px 32px;border-radius:50px;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 6px 20px rgba(102,126,234,.4);transition:all .2s;display:inline-block}
+.btn:active{transform:scale(.96);box-shadow:0 3px 10px rgba(102,126,234,.3)}
+.btn-big{width:100%;padding:18px;font-size:20px;margin-top:10px}
+.btn-back{background:rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.5);cursor:pointer}
+.level-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
+.level-card{background:rgba(255,255,255,.95);border-radius:20px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.08);border:3px solid transparent}
+.level-card:hover{transform:translateY(-4px);box-shadow:0 10px 25px rgba(0,0,0,.15)}
+.level-card.locked{opacity:.55;cursor:not-allowed}
+.level-card.locked:hover{transform:none}
+.level-icon{font-size:48px;margin-bottom:8px;display:block}
+.level-name{font-size:17px;font-weight:bold;color:#333;margin-bottom:6px}
+.level-desc{font-size:12px;color:#888;margin-bottom:8px}
+.level-stars{font-size:18px;color:#f5a623;letter-spacing:2px}
+.level-card .lock-icon{position:absolute;top:10px;right:10px;font-size:24px}
+.stat-box{background:rgba(255,255,255,.95);border-radius:20px;padding:18px;margin:12px 0;display:flex;justify-content:space-around;text-align:center}
+.stat-item .num{font-size:28px;font-weight:bold;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-item .label{font-size:13px;color:#888;margin-top:2px}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.quiz-header .back{background:rgba(255,255,255,.9);border:none;padding:8px 16px;border-radius:20px;font-size:14px;cursor:pointer;font-weight:bold;color:#555}
+.quiz-info{background:rgba(255,255,255,.9);padding:8px 18px;border-radius:20px;font-size:14px;color:#555;font-weight:bold}
+.progress-bar{background:rgba(255,255,255,.3);height:10px;border-radius:5px;overflow:hidden;margin:10px 0 18px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ffd89b,#ff9a9e);border-radius:5px;transition:width .4s}
+.question-card{background:rgba(255,255,255,.98);border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);margin-bottom:16px}
+.question-text{font-size:17px;line-height:1.7;color:#333;margin-bottom:16px;font-weight:500}
+.question-hint{background:#fff9e6;border-left:4px solid #ffc107;padding:10px 14px;border-radius:8px;font-size:14px;color:#8b6914;margin-bottom:14px;line-height:1.6}
+.visual-area{background:linear-gradient(180deg,#e8f4ff 0%,#d6ebfb 100%);border-radius:16px;padding:16px;margin-bottom:16px;min-height:140px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.options-grid{display:grid;gap:10px}
+.opt-btn{background:#f5f7fb;border:3px solid #e1e5ec;padding:12px 16px;border-radius:14px;font-size:16px;cursor:pointer;transition:all .2s;text-align:left;color:#333;font-weight:500;display:flex;align-items:center;gap:10px}
+.opt-btn:hover{border-color:#667eea;background:#eef1ff}
+.opt-btn.correct{border-color:#52c41a;background:#f6ffed;color:#389e0d}
+.opt-btn.wrong{border-color:#ff4d4f;background:#fff2f0;color:#cf1322;animation:shake .4s}
+.opt-btn.selected{border-color:#667eea;background:#eef1ff}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opt-label{width:28px;height:28px;border-radius:50%;background:#667eea;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;flex-shrink:0}
+.opt-btn.correct .opt-label{background:#52c41a}
+.opt-btn.wrong .opt-label{background:#ff4d4f}
+.num-input-wrap{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px 0}
+.num-input{width:100px;height:56px;border:3px solid #667eea;border-radius:14px;font-size:28px;text-align:center;font-weight:bold;outline:none;color:#333}
+.unit{font-size:18px;color:#666;font-weight:500}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:12px auto}
+.numpad button{height:52px;border-radius:12px;border:none;background:#fff;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.08);color:#333}
+.numpad button:active{background:#eef1ff}
+.numpad .submit{background:linear-gradient(135deg,#52c41a,#73d13d);color:#fff;grid-column:span 2}
+.numpad .clear{background:#fff1f0;color:#ff4d4f}
+.result-screen{text-align:center;padding:30px 20px}
+.result-emoji{font-size:80px;margin-bottom:16px}
+.result-title{font-size:28px;color:#fff;text-shadow:2px 2px 0 #5b9bd5;margin-bottom:16px}
+.result-stars{font-size:60px;margin:20px 0;letter-spacing:8px}
+.result-stat{background:rgba(255,255,255,.9);border-radius:16px;padding:18px;margin:20px 0;text-align:left}
+.result-stat div{padding:6px 0;font-size:16px;color:#444;display:flex;justify-content:space-between}
+.result-stat div b{color:#667eea}
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.confetti-piece{position:absolute;width:10px;height:10px;animation:fall 3s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.cups-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px}
+.cup-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:8px;border-radius:12px;transition:all .2s}
+.cup-wrap.selected{background:#eef1ff;outline:3px solid #667eea}
+.cup-wrap.correct{background:#f6ffed;outline:3px solid #52c41a}
+.cup-wrap.wrong{background:#fff2f0;outline:3px solid #ff4d4f;animation:shake .4s}
+.cup-wrap svg{display:block}
+.cup-label{font-size:13px;color:#555;font-weight:bold}
+.tag-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.tag-btn{padding:8px 18px;border-radius:20px;border:2px solid #ff9a9e;background:#fff;font-size:15px;cursor:pointer;font-weight:bold;color:#e85d75}
+.tag-btn.selected{background:#ff9a9e;color:#fff}
+.tag-btn.correct{background:#52c41a;border-color:#52c41a;color:#fff}
+.tag-btn.wrong{background:#ff4d4f;border-color:#ff4d4f;color:#fff;animation:shake .4s}
+.boats-row{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap;padding:8px}
+.boat-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:8px;border-radius:12px}
+.boat-wrap.selected{background:#eef1ff;outline:3px solid #667eea}
+.boat-wrap.correct{background:#f6ffed;outline:3px solid #52c41a}
+.boat-wrap.wrong{background:#fff2f0;outline:3px solid #ff4d4f;animation:shake .4s}
+.boats-water{position:relative;width:100%;height:20px;background:linear-gradient(180deg,#87ceeb,#4da6e0);margin-top:-4px;border-radius:0 0 8px 8px}
+.number-sort{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.sort-cell{width:54px;height:54px;border-radius:12px;border:3px dashed #ccc;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#333;cursor:pointer;transition:all .2s}
+.sort-cell.filled{border-style:solid;border-color:#667eea;background:#eef1ff}
+.sort-pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sort-item{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#ffd89b,#ff9a9e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.1);transition:all .2s}
+.sort-item:active{transform:scale(.95)}
+.sort-item.used{opacity:.3;pointer-events:none}
+.scale-area{display:flex;justify-content:center;padding:20px 0}
+.feedback-float{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:80px;z-index:999;pointer-events:none;animation:pop .6s ease forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}50%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.section-title{text-align:center;color:#fff;font-size:20px;font-weight:bold;margin:18px 0 6px;text-shadow:1px 1px 3px rgba(0,0,0,.2)}
+.btn-reset{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.5);padding:8px 18px;border-radius:20px;font-size:14px;cursor:pointer;margin-top:10px}
+.home-btn{position:fixed;top:12px;left:12px;z-index:100;background:rgba(255,255,255,.9);border:none;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;font-weight:bold;color:#667eea;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+@media(max-width:500px){.title-banner h1{font-size:26px}.level-grid{grid-template-columns:1fr 1fr;gap:10px}.level-icon{font-size:40px}.cups-row{gap:8px}.numpad{max-width:100%}}
+</style>
+</head>
+<body>
+<button class="home-btn" id="homeBtn" style="display:none" onclick="goHome()">🏠 返回</button>
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="container">
+<!-- 首页 -->
+<div class="screen active" id="homeScreen">
+  <div class="title-banner">
+    <h1>🧪 乐乐老师的数学活动课</h1>
+    <div class="subtitle">一年级暑期 · 第四讲</div>
+  </div>
+  <div class="teacher-card">
+    <div class="teacher-avatar">👩‍🏫</div>
+    <div class="teacher-say">
+      小朋友好！我是<b>乐乐老师</b>~ 这节课我们要和<b>水杯、石头、糖水、小船</b>做游戏！看看放石头水位怎么变？糖水哪杯最甜？哪个动物坐的船？动动脑筋，你一定行！🌟
+    </div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-item"><div class="num" id="totalStars">0</div><div class="label">总星星数</div></div>
+    <div class="stat-item"><div class="num" id="totalScore">0</div><div class="label">总积分</div></div>
+    <div class="stat-item"><div class="num" id="totalCorrect">0%</div><div class="label">正确率</div></div>
+  </div>
+  <div class="section-title">🗺️ 选择关卡</div>
+  <div class="level-grid" id="levelGrid"></div>
+  <div style="text-align:center;margin-top:16px">
+    <button class="btn-reset" onclick="resetProgress()">🔄 重置进度</button>
+  </div>
+</div>
+
+<!-- 关卡说明页 -->
+<div class="screen" id="introScreen">
+  <div class="title-banner">
+    <h1 id="introTitle"></h1>
+  </div>
+  <div class="teacher-card">
+    <div class="teacher-avatar" id="introIcon">👩‍🏫</div>
+    <div class="teacher-say" id="introSay"></div>
+  </div>
+  <div class="question-card" id="introTips"></div>
+  <button class="btn btn-big" onclick="startLevel()">🚀 开始挑战</button>
+  <button class="btn btn-big" style="background:linear-gradient(135deg,#ccc,#999);margin-top:10px" onclick="showScreen('homeScreen')">返回选关</button>
+</div>
+
+<!-- 答题页 -->
+<div class="screen" id="quizScreen">
+  <div class="quiz-header">
+    <button class="back" onclick="showScreen('homeScreen')">← 返回</button>
+    <div class="quiz-info" id="quizInfo">第 1/5 题</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="question-card">
+    <div class="question-text" id="questionText"></div>
+    <div class="question-hint" id="questionHint" style="display:none"></div>
+    <div class="visual-area" id="visualArea"></div>
+    <div id="answerArea"></div>
+  </div>
+  <button class="btn btn-big" id="submitBtn" onclick="submitAnswer()" disabled>提交答案</button>
+</div>
+
+<!-- 结果页 -->
+<div class="screen" id="resultScreen">
+  <div class="result-screen">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-title" id="resultTitle">太棒啦！</div>
+    <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+    <div class="result-stat" id="resultStat"></div>
+    <button class="btn btn-big" onclick="nextAction()" id="nextBtn">继续冒险</button>
+    <button class="btn btn-big" style="background:linear-gradient(135deg,#ffd89b,#ff9a9e);margin-top:10px" onclick="showScreen('homeScreen')">回到选关</button>
+  </div>
+</div>
+
+<!-- 全通关页 -->
+<div class="screen" id="winScreen">
+  <div class="result-screen">
+    <div class="result-emoji">🏆</div>
+    <div class="result-title">恭喜你通关所有关卡！</div>
+    <div style="font-size:60px;margin:20px 0">🎊🌟🎊</div>
+    <div style="background:rgba(255,255,255,.95);border-radius:20px;padding:24px;font-size:17px;line-height:1.8;color:#444">
+      乐乐老师给你颁发「<b style="color:#e85d75">数学小侦探</b>」奖章！<br>
+      你已经学会了：<br>
+      🪨 看水位判断石头大小<br>
+      🍬 判断糖水的甜淡<br>
+      ⛵ 看船的吃水判断轻重<br>
+      🎨 看颜料深浅<br>
+      ⚖️ 重量守恒的秘密
+    </div>
+    <button class="btn btn-big" style="margin-top:20px" onclick="showScreen('homeScreen')">返回首页</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ======== 星空背景 ========
+(function(){
+  const bg=document.getElementById('starsBg');
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*3+1;
+    s.style.width=size+'px';s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';
+    bg.appendChild(s);
+  }
+})();
+
+// ======== 数据 ========
+const LEVELS=[
+  {id:0,name:'杯子里的小石头',icon:'🪨',color:'#5b9bd5',desc:'放石头水位升高',
+   introSay:'小朋友，把石头放进水里，水面就会升高哦！石头越大，水面升得越高——反过来也一样：水面升得少，说明石头小！我们来做小侦探吧！',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>• 杯子一样大，放石头后水位一样高 → 原来水多的杯子，石头<b>小</b>；原来水少的杯子，石头<b>大</b><br>• 石头拿出来后水位一样高 → 原来水位高的杯子，拿出的石头<b>大</b>',
+   questions:[
+    {type:'cup',title:'三个杯子一样大，水不一样多。小明各放一块石头后，水面变得一样高。哪个杯子里的石头<b>最小</b>？',
+     waters:[50,70,90],after:true,answer:2,hint:'原来水最多的杯子，只需要放很小的石头，水就一样高啦！'},
+    {type:'cup-mark',title:'三个杯子一样大，水不一样多。各放一块石头后水位变得一样高。请在石头<b>最大</b>的杯子上打√，<b>最小</b>的打×。',
+     waters:[40,80,60],answer:{max:1,min:0},hint:'水最少的杯子要升高最多，石头最大；水最多的杯子升高最少，石头最小！'},
+    {type:'cup',title:'杯里已经放了石头，现在水位如图。哪个杯子里的石头<b>最小</b>？',
+     waters:[90,50,70],hasStones:true,answer:1,hint:'水位低的杯子，石头小——它只需要小石头就有现在的水位！'},
+    {type:'cup',title:'三个杯子里放了大小不同的铁块，现在把铁块拿出来，水面变得一样高。哪个杯子里拿出来的铁块<b>最大</b>？',
+     waters:[90,60,40],takeOut:true,answer:0,hint:'拿出铁块前水位最高的，说明放着大铁块！拿出来后都变低到一样了~'}
+   ]},
+  {id:1,name:'糖水谁最甜',icon:'🍬',color:'#f5a623',desc:'水多糖也要多',
+   introSay:'小朋友，糖放进水里就变成糖水啦！水越少糖一样多 → 越甜；水越多要一样甜 → 放的糖越多~',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>• 同样多的糖 → <b>水越少越甜</b>（糖更浓）<br>• 水一样甜 → <b>水越多要放越多糖</b>',
+   questions:[
+    {type:'cup',title:'三杯糖水里放进了<b>一样多的糖</b>，哪一杯糖水最甜？',
+     waters:[30,90,60],sweet:true,answer:0,hint:'水最少的，糖最浓，最甜！'},
+    {type:'cup',title:'三杯糖水<b>一样甜</b>，请问哪个杯子里放的糖最多？',
+     waters:[90,50,30],sweet:true,answer:0,hint:'一样甜，水最多的要放最多糖才够甜！'},
+    {type:'cup',title:'三杯糖水一样甜，哪杯水里放进去的糖<b>最多</b>？',
+     waters:[40,70,90],sweet:true,answer:2,hint:'水最多的杯子糖最多~'},
+    {type:'cup',title:'三个杯子完全一样，三杯糖水<b>一样甜</b>，哪杯放入的糖<b>最少</b>？',
+     waters:[60,30,80],sweet:true,answer:1,hint:'水最少，需要的糖最少哦！'}
+   ]},
+  {id:2,name:'倒几格水',icon:'💧',color:'#1890ff',desc:'移多补少',
+   introSay:'两个杯子水不一样多，怎么倒才能让它们一样多？这叫"移多补少"——多出来的部分，分一半给少的！',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>先算两杯水差几格 → 差多少<b>倒一半</b>过去！',
+   questions:[
+    {type:'num',title:'第一个杯子有4格水，第二个杯子有8格水。从第二杯倒几格水给第一杯，两杯水才会一样多？',
+     a:4,b:8,answer:2,hint:'8-4=4格，差4格 → 倒一半：2格!'},
+    {type:'num',title:'左边杯子6格，右边杯子2格，从左边倒几格给右边，两杯水一样多？',
+     a:6,b:2,answer:2,hint:'6-2=4格，倒一半：2格'},
+    {type:'num',title:'第一杯3格，第二杯7格，从第二杯倒几格给第一杯？',
+     a:3,b:7,answer:2,hint:'7-3=4格，倒一半：2格'}
+   ]},
+  {id:3,name:'小球升高几格',icon:'⚽',color:'#52c41a',desc:'简单的比例',
+   introSay:'放小球水就会升高！放4个球升高1格，那8个球升高几格呢？这是成比例的哦~',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>几个球升高几格是成正比的——球越多，升越高！用除法先算1个球升几格，再乘总数。',
+   questions:[
+    {type:'num',title:'4个小球可以让水升高1格，那么放入8个小球可以让水升高几格？',per4:1,balls:8,answer:2,hint:'8是4的2倍 → 升高2格'},
+    {type:'num',title:'瓶子里放进2个球，水面升高4格。如果放进4个球，水面升高几格？',per4:2,balls:4,base:4,answer:8,hint:'2个球→4格，1个球→2格；4个球→8格'},
+    {type:'num',title:'瓶子里放进2个球，水面升高4格。放进5个球，水面升高几格？',per4:2,balls:5,base:4,answer:10,hint:'1个球升高2格，5个球升高10格'}
+   ]},
+  {id:4,name:'小动物坐船',icon:'⛵',color:'#fa8c16',desc:'谁重谁下沉深',
+   introSay:'小动物们坐船过河啦！越重的动物，船就沉得越深；越轻的动物，船浮得越高~我们来看船的吃水线吧！',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>船沉得越<b>深</b>（露出水面越<b>少</b>） → 动物越<b>重</b><br>船浮得越<b>高</b> → 动物越<b>轻</b><br>🐘大象>🐏绵羊>🐰兔子>🐭老鼠',
+   questions:[
+    {type:'boat',title:'四只小动物（绵羊🐏、老鼠🐭、大象🐘、兔子🐰）坐同样的船，你能看出<b>大象</b>在几号船吗？',
+     depths:[1,3,2,0],answer:3,hint:'大象最重，船沉得最深，露出水面最少！'},
+    {type:'boat',title:'绵羊🐏、老鼠🐭、大象🐘、兔子🐰坐同样的船，<b>老鼠</b>在几号船？',
+     depths:[1,3,2,0],answer:1,hint:'老鼠最轻，船浮得最高！'},
+    {type:'boat',title:'牛🐂和大象🐘分别坐同样的船，哪条船上乘的是大象？',
+     depths:[2,0],answer:0,hint:'大象比牛重，所以船沉得更深的那条是大象！'}
+   ]},
+  {id:5,name:'颜料深浅排队',icon:'🎨',color:'#eb2f96',desc:'水越少颜色越深',
+   introSay:'往杯子里放颜料，水越少颜色越深！和糖水甜淡是一样的道理哦——同样的颜料，水越少浓度越高，颜色越深。',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>放入<b>同样多</b>的颜料 → <b>水越少颜色越深</b>（从深到浅编号，最深=1）',
+   questions:[
+    {type:'sort-cups',title:'把颜料放进杯子后，请你把水从<b>深到浅</b>编号（1=最深，4=最浅）。',
+     waters:[80,20,60,40],answer:[4,1,3,2],hint:'水20最少→最深（1号）；水80最多→最浅（4号）'}
+   ]},
+  {id:6,name:'橡皮泥大变身',icon:'⚖️',color:'#722ed1',desc:'重量守恒',
+   introSay:'小朋友，一团橡皮泥不管怎么变形状——分成几块也好、捏成圆环也好，它的总重量是<b>不会变</b>的！这叫"重量守恒"~',
+   tips:'💡 <b>乐乐老师秘诀：</b><br>同样一团橡皮泥 → 不管分成几块、捏成什么形状 → <b>总重量不变</b>，天平保持<b>平衡</b>！',
+   questions:[
+    {type:'balance',title:'两团重量相等的橡皮泥球，天平是平的。如果把其中一个分成三块再放回去，天平会变成什么样？',
+     scenario:'split',answer:1,hint:'分成3块，总重量没变，天平还是平的！'},
+    {type:'balance',title:'两团一样重的橡皮泥球，把其中一个捏成一个圆环再放回去，天平会怎样？',
+     scenario:'ring',answer:1,hint:'只是形状变了，重量没变，天平还是平衡的！'}
+   ]}
+];
+
+// ======== 工具函数 ========
+function cupSVG(waterLevel,opts={}){
+  const w=opts.w||60,h=opts.h||90;
+  const water=h*(waterLevel/100)*0.8+h*0.1;
+  const color=opts.sweet?'#f4a460':opts.paint?'#8b4513':'#4da6e0';
+  let stone='';
+  if(opts.hasStone){
+    stone=`<ellipse cx="${w/2}" cy="${h*0.82}" rx="${w*0.28}" ry="${w*0.15}" fill="#888"/>`;
+  }
+  return `<svg width="${w}" height="${h+10}" viewBox="0 0 ${w} ${h+10}">
+    <path d="M 5 ${h*0.1} L ${w-5} ${h*0.1} L ${w-8} ${h*0.88} Q ${w/2} ${h} 8 ${h*0.88} Z" fill="#fff" stroke="#999" stroke-width="2"/>
+    <clipPath id="cup${opts.id}"><path d="M 7 ${h*0.1+1} L ${w-7} ${h*0.1+1} L ${w-9} ${h*0.86} Q ${w/2} ${h-1} 9 ${h*0.86} Z"/></clipPath>
+    <rect x="0" y="${h-water+5}" width="${w}" height="${water}" fill="${color}" opacity="0.7" clip-path="url(#cup${opts.id})"/>
+    ${stone}
+    <path d="M 5 ${h*0.1} L ${w-5} ${h*0.1} L ${w-8} ${h*0.88} Q ${w/2} ${h} 8 ${h*0.88} Z" fill="none" stroke="#666" stroke-width="2"/>
+  </svg>`;
+}
+
+function boatSVG(depth,opts={}){
+  const w=80,h=70;
+  const boatY=h-20+depth*4;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <rect x="0" y="${boatY+15}" width="${w}" height="${h-boatY-15}" fill="#4da6e0" opacity="0.5"/>
+    <path d="M 10 ${boatY+10} Q 40 ${boatY-8} 70 ${boatY+10} L 65 ${boatY+20} L 15 ${boatY+20} Z" fill="#d2691e" stroke="#8b4513" stroke-width="1.5"/>
+    <rect x="${w/2-2}" y="${boatY-15}" width="4" height="25" fill="#8b4513"/>
+    <path d="M ${w/2+2} ${boatY-15} L ${w/2+20} ${boatY-2} L ${w/2+2} ${boatY+3} Z" fill="#fff" stroke="#ccc"/>
+  </svg>`;
+}
+
+function balanceSVG(state,opts={}){
+  const w=240,h=160;
+  // state: 0左重 1平衡 2右重
+  const tilt=state===0?15:state===2?-15:0;
+  const leftY=state===0?20:state===2?-10:0;
+  const rightY=state===0?-10:state===2?20:0;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <rect x="${w/2-4}" y="40" width="8" height="90" fill="#8b4513"/>
+    <rect x="${w/2-30}" y="125" width="60" height="10" fill="#8b4513"/>
+    <g transform="rotate(${tilt} ${w/2} 50)">
+      <rect x="${w/2-100}" y="48" width="200" height="4" fill="#a0522d"/>
+      <line x1="${w/2-80}" y1="52" x2="${w/2-80}" y2="${80+leftY}" stroke="#888" stroke-width="2"/>
+      <ellipse cx="${w/2-80}" cy="${90+leftY}" rx="25" ry="8" fill="#ccc" stroke="#666"/>
+      <text x="${w/2-80}" y="${86+leftY}" text-anchor="middle" font-size="14">${opts.left||'●'}</text>
+      <line x1="${w/2+80}" y1="52" x2="${w/2+80}" y2="${80+rightY}" stroke="#888" stroke-width="2"/>
+      <ellipse cx="${w/2+80}" cy="${90+rightY}" rx="25" ry="8" fill="#ccc" stroke="#666"/>
+      <text x="${w/2+80}" y="${86+rightY}" text-anchor="middle" font-size="14">${opts.right||'●'}</text>
+    </g>
+    <circle cx="${w/2}" cy="50" r="6" fill="#d2691e"/>
+  </svg>`;
+}
+
+// ======== 游戏状态 ========
+let progress=JSON.parse(localStorage.getItem('mathGame4_progress')||'{}');
+let currentLevel=0,currentQ=0,userAnswers=[],score=0,correctCnt=0;
+
+function saveProgress(){
+  localStorage.setItem('mathGame4_progress',JSON.stringify(progress));
+}
+
+function getLevelStars(lid){
+  return progress[lid]?.stars||0;
+}
+function isLevelUnlocked(lid){
+  if(lid===0)return true;
+  return getLevelStars(lid-1)>=1;
+}
+
+// ======== 界面渲染 ========
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('homeBtn').style.display=(id==='homeScreen'||id==='winScreen')?'none':'block';
+  window.scrollTo(0,0);
+}
+
+function goHome(){showScreen('homeScreen')}
+
+function renderHome(){
+  // 统计
+  let ts=0,tsc=0,tq=0,tc=0;
+  LEVELS.forEach(l=>{
+    const p=progress[l.id];
+    if(p){ts+=p.stars;tsc+=p.score;tq+=p.total;tc+=p.correct}
+  });
+  document.getElementById('totalStars').textContent=ts;
+  document.getElementById('totalScore').textContent=tsc;
+  document.getElementById('totalCorrect').textContent=tq?Math.round(tc/tq*100)+'%':'0%';
+
+  const grid=document.getElementById('levelGrid');
+  grid.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const unlocked=isLevelUnlocked(i);
+    const stars=getLevelStars(i);
+    const starStr='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+    const card=document.createElement('div');
+    card.className='level-card'+(unlocked?'':' locked');
+    card.innerHTML=`
+      ${unlocked?'':'<div class="lock-icon">🔒</div>'}
+      <span class="level-icon">${l.icon}</span>
+      <div class="level-name">${i+1}. ${l.name}</div>
+      <div class="level-desc">${l.desc}</div>
+      <div class="level-stars">${starStr}</div>
+    `;
+    if(unlocked){
+      card.onclick=()=>openLevel(i);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function openLevel(i){
+  currentLevel=i;
+  const l=LEVELS[i];
+  document.getElementById('introTitle').textContent=l.icon+' '+l.name;
+  document.getElementById('introIcon').textContent=l.icon;
+  document.getElementById('introSay').innerHTML=l.introSay;
+  document.getElementById('introTips').innerHTML='<div class="question-hint" style="display:block;margin:0">'+l.tips+'</div>';
+  showScreen('introScreen');
+}
+
+function startLevel(){
+  currentQ=0;userAnswers=[];score=0;correctCnt=0;
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const l=LEVELS[currentLevel];
+  const q=l.questions[currentQ];
+  const total=l.questions.length;
+  document.getElementById('quizInfo').textContent=`第${currentQ+1}/${total}题 · ${l.name}`;
+  document.getElementById('progressFill').style.width=((currentQ)/total*100)+'%';
+  document.getElementById('questionText').innerHTML=q.title;
+  document.getElementById('questionHint').style.display='none';
+  document.getElementById('submitBtn').disabled=true;
+
+  const visual=document.getElementById('visualArea');
+  const ans=document.getElementById('answerArea');
+  visual.innerHTML='';
+  ans.innerHTML='';
+
+  // 根据题型渲染
+  if(q.type==='cup'){
+    renderCupQuestion(q,visual,ans);
+  }else if(q.type==='cup-mark'){
+    renderCupMarkQuestion(q,visual,ans);
+  }else if(q.type==='num'){
+    renderNumQuestion(q,visual,ans);
+  }else if(q.type==='boat'){
+    renderBoatQuestion(q,visual,ans);
+  }else if(q.type==='sort-cups'){
+    renderSortCupsQuestion(q,visual,ans);
+  }else if(q.type==='balance'){
+    renderBalanceQuestion(q,visual,ans);
+  }
+}
+
+function selectOption(btn){
+  const parent=btn.parentElement;
+  parent.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('submitBtn').disabled=false;
+}
+
+function selectCup(wrap){
+  const parent=wrap.parentElement;
+  parent.querySelectorAll('.cup-wrap').forEach(w=>w.classList.remove('selected'));
+  wrap.classList.add('selected');
+  document.getElementById('submitBtn').disabled=false;
+}
+function selectBoat(wrap){
+  const parent=wrap.parentElement;
+  parent.querySelectorAll('.boat-wrap').forEach(w=>w.classList.remove('selected'));
+  wrap.classList.add('selected');
+  document.getElementById('submitBtn').disabled=false;
+}
+
+// ---- 水杯选择题 ----
+function renderCupQuestion(q,visual,ans){
+  const row=document.createElement('div');
+  row.className='cups-row';
+  q.waters.forEach((w,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='cup-wrap';
+    wrap.dataset.idx=i;
+    wrap.innerHTML=cupSVG(w,{id:`c${currentLevel}_${currentQ}_${i}`,sweet:q.sweet,hasStone:q.hasStones||q.takeOut})+'<div class="cup-label">'+(i+1)+'号</div>';
+    wrap.onclick=()=>selectCup(wrap);
+    row.appendChild(wrap);
+  });
+  visual.appendChild(row);
+}
+
+// ---- 水杯打√× ----
+function renderCupMarkQuestion(q,visual,ans){
+  const row=document.createElement('div');
+  row.className='cups-row';
+  const state=q.waters.map(()=>({mark:null}));
+  q._state=state;
+  q.waters.forEach((w,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='cup-wrap';
+    wrap.dataset.idx=i;
+    wrap.innerHTML=cupSVG(w,{id:`cm${currentLevel}_${currentQ}_${i}`})+'<div class="cup-label">'+(i+1)+'号<br><span class="mark-tag" id="mark${i}">—</span></div>';
+    const tagBox=document.createElement('div');
+    tagBox.className='tag-btns';
+    tagBox.innerHTML=`<button class="tag-btn" data-i="${i}" data-m="√">√ 最大</button><button class="tag-btn" data-i="${i}" data-m="×">× 最小</button>`;
+    wrap.appendChild(tagBox);
+    tagBox.querySelectorAll('button').forEach(b=>{
+      b.onclick=(e)=>{
+        e.stopPropagation();
+        const idx=+b.dataset.i,m=b.dataset.m;
+        // 同一类只能选一个
+        tagBox.parentElement.parentElement.querySelectorAll(`[data-m="${m}"]`).forEach(x=>{
+          if(x.dataset.i!=idx)x.classList.remove('selected');
+        });
+        state[idx].mark=m;
+        b.classList.toggle('selected');
+        // 更新标签
+        const currentMark=document.getElementById('mark'+idx);
+        const markSet=state.filter(s=>s.mark).length;
+        // 同一杯同标签取消
+        if(!b.classList.contains('selected')){state[idx].mark=null;currentMark.textContent='—';}
+        else{currentMark.textContent=m;}
+        // 检查是否√×各选了一个
+        const hasMax=state.find(s=>s.mark==='√');
+        const hasMin=state.find(s=>s.mark==='×');
+        document.getElementById('submitBtn').disabled=!(hasMax&&hasMin);
+      };
+    });
+    row.appendChild(wrap);
+  });
+  visual.appendChild(row);
+}
+
+// ---- 数字题 ----
+function renderNumQuestion(q,visual,ans){
+  // 画图
+  if(q.a!==undefined){
+    // 两杯水
+    const row=document.createElement('div');
+    row.className='cups-row';
+    row.innerHTML=`
+      <div class="cup-wrap" style="cursor:default">${cupSVG(q.a*10,{id:'na',w:70,h:100})}<div class="cup-label">① ${q.a}格</div></div>
+      <div style="font-size:40px;align-self:center">→</div>
+      <div class="cup-wrap" style="cursor:default">${cupSVG(q.b*10,{id:'nb',w:70,h:100})}<div class="cup-label">② ${q.b}格</div></div>
+    `;
+    visual.appendChild(row);
+  }else if(q.balls!==undefined){
+    // 小球题
+    const box=document.createElement('div');
+    box.style.textAlign='center';
+    const per=q.base? (q.base/q.per4):1;
+    box.innerHTML=`<div style="font-size:16px;color:#555;margin-bottom:8px">每${q.per4}个球升高${q.base||1}格</div><div style="font-size:36px">⚽×${q.balls} = 升高？格</div>`;
+    visual.appendChild(box);
+  }
+  // 数字输入
+  const numWrap=document.createElement('div');
+  numWrap.className='num-input-wrap';
+  numWrap.innerHTML=`<input type="text" inputmode="numeric" pattern="[0-9]*" class="num-input" id="numInput" readonly><span class="unit">格</span>`;
+  ans.appendChild(numWrap);
+  const pad=document.createElement('div');
+  pad.className='numpad';
+  pad.innerHTML=`
+    <button onclick="numPad(1)">1</button><button onclick="numPad(2)">2</button><button onclick="numPad(3)">3</button>
+    <button onclick="numPad(4)">4</button><button onclick="numPad(5)">5</button><button onclick="numPad(6)">6</button>
+    <button onclick="numPad(7)">7</button><button onclick="numPad(8)">8</button><button onclick="numPad(9)">9</button>
+    <button class="clear" onclick="numPad('c')">⌫</button><button onclick="numPad(0)">0</button><button class="submit" onclick="submitAnswer()">✓ 确定</button>
+  `;
+  ans.appendChild(pad);
+  document.getElementById('numInput').value='';
+}
+function numPad(k){
+  const inp=document.getElementById('numInput');
+  if(!inp)return;
+  if(k==='c'){inp.value=inp.value.slice(0,-1)}
+  else{if(inp.value.length<3)inp.value+=k;}
+  document.getElementById('submitBtn').disabled=!inp.value;
+}
+
+// ---- 小船题 ----
+function renderBoatQuestion(q,visual,ans){
+  const row=document.createElement('div');
+  row.className='boats-row';
+  q.depths.forEach((d,i)=>{
+    const wrap=document.createElement('div');
+    wrap.className='boat-wrap';
+    wrap.dataset.idx=i;
+    wrap.innerHTML=boatSVG(d)+'<div class="cup-label">'+(i+1)+'号船</div>';
+    wrap.onclick=()=>selectBoat(wrap);
+    row.appendChild(wrap);
+  });
+  visual.appendChild(row);
+}
+
+// ---- 深浅排序 ----
+function renderSortCupsQuestion(q,visual,ans){
+  const row=document.createElement('div');
+  row.className='cups-row';
+  const cupsSelected=q.waters.map(()=>null);
+  q._state=cupsSelected;
+  q.waters.forEach((w,i)=>{
+    // 颜色深浅按水位反比
+    const dark=Math.round((1-w/100)*120+60);
+    const wrap=document.createElement('div');
+    wrap.className='cup-wrap';
+    wrap.style.cursor='default';
+    const color=`rgb(${dark+40},${Math.max(dark-30,30)},${dark+20})`;
+    wrap.innerHTML=`<svg width="60" height="100" viewBox="0 0 60 100">
+      <path d="M 5 10 L 55 10 L 52 88 Q 30 100 8 88 Z" fill="#fff" stroke="#999" stroke-width="2"/>
+      <clipPath id="sp${i}"><path d="M 7 11 L 53 11 L 50 86 Q 30 99 10 86 Z"/></clipPath>
+      <rect x="0" y="${10+80*(1-w/100)}" width="60" height="${80*w/100}" fill="${color}" clip-path="url(#sp${i})"/>
+      <path d="M 5 10 L 55 10 L 52 88 Q 30 100 8 88 Z" fill="none" stroke="#666" stroke-width="2"/>
+    </svg><div class="cup-label">${i+1}号<br><span id="sortLabel${i}" style="color:#667eea;font-size:16px">?</span></div>`;
+    row.appendChild(wrap);
+  });
+  visual.appendChild(row);
+  const pool=document.createElement('div');
+  pool.innerHTML='<div style="text-align:center;margin-top:10px;font-size:14px;color:#666">按顺序点击数字填到杯子上（点1先给最深的）：</div>';
+  const cells=document.createElement('div');
+  cells.className='sort-pool';
+  [1,2,3,4].forEach(n=>{
+    const it=document.createElement('div');
+    it.className='sort-item';
+    it.textContent=n;
+    it.onclick=()=>{
+      if(it.classList.contains('used'))return;
+      // 找第一个没标序号的杯子
+      const idx=cupsSelected.findIndex(x=>x===null);
+      if(idx<0)return;
+      cupsSelected[idx]=n;
+      document.getElementById('sortLabel'+idx).textContent=n;
+      it.classList.add('used');
+      // 都填好了
+      if(cupsSelected.every(x=>x!==null)){
+        document.getElementById('submitBtn').disabled=false;
+      }
+    };
+    cells.appendChild(it);
+  });
+  pool.appendChild(cells);
+  const reset=document.createElement('button');
+  reset.className='btn-reset';
+  reset.style.display='block';reset.style.margin='10px auto';reset.style.color='#667eea';reset.style.background='rgba(102,126,234,.1)';
+  reset.textContent='🔄 重排';
+  reset.onclick=()=>{
+    cupsSelected.fill(null);
+    for(let i=0;i<4;i++)document.getElementById('sortLabel'+i).textContent='?';
+    cells.querySelectorAll('.sort-item').forEach(x=>x.classList.remove('used'));
+    document.getElementById('submitBtn').disabled=true;
+  };
+  pool.appendChild(reset);
+  ans.appendChild(pool);
+}
+
+// ---- 天平三选一 ----
+function renderBalanceQuestion(q,visual,ans){
+  const box=document.createElement('div');
+  box.style.display='flex';box.style.flexDirection='column';box.style.alignItems='center';box.style.gap='16px';
+  const label=q.scenario==='split'?'一个分三块':'一个捏成环';
+  const opts=[0,1,2];
+  const labels=['左边下沉（左重）','保持平衡','右边下沉（右重）'];
+  opts.forEach(s=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.style.flexDirection='column';btn.style.alignItems='center';
+    const leftText=q.scenario==='split'?'三块':'圆环';
+    btn.innerHTML=`<div>${balanceSVG(s,{left:leftText,right:'●'})}</div><span style="font-size:14px">${labels[s]}</span>`;
+    btn.onclick=()=>selectOption(btn);
+    box.appendChild(btn);
+  });
+  visual.appendChild(box);
+}
+
+// ======== 提交答案 ========
+function submitAnswer(){
+  const l=LEVELS[currentLevel];
+  const q=l.questions[currentQ];
+  let userAns=null;
+  let correct=false;
+
+  if(q.type==='cup'){
+    const sel=document.querySelector('.cup-wrap.selected');
+    if(!sel)return;
+    userAns=+sel.dataset.idx;
+    correct=(userAns===q.answer);
+    document.querySelectorAll('.cup-wrap').forEach((w,i)=>{
+      w.classList.remove('selected');
+      w.style.pointerEvents='none';
+      if(i===q.answer)w.classList.add('correct');
+      else if(i===userAns)w.classList.add('wrong');
+    });
+  }else if(q.type==='cup-mark'){
+    userAns={max:null,min:null};
+    q._state.forEach((s,i)=>{if(s.mark==='√')userAns.max=i;if(s.mark==='×')userAns.min=i;});
+    correct=(userAns.max===q.answer.max&&userAns.min===q.answer.min);
+    document.querySelectorAll('.cup-wrap').forEach((w,i)=>{
+      w.style.pointerEvents='none';
+      if(i===q.answer.max){w.classList.add('correct');document.getElementById('mark'+i).textContent='√';document.getElementById('mark'+i).style.color='#52c41a';}
+      else if(i===q.answer.min){w.classList.add('correct');document.getElementById('mark'+i).textContent='×';document.getElementById('mark'+i).style.color='#52c41a';}
+      else if(i===userAns.max||i===userAns.min){w.classList.add('wrong');}
+    });
+  }else if(q.type==='num'){
+    userAns=parseInt(document.getElementById('numInput').value);
+    correct=(userAns===q.answer);
+    document.querySelectorAll('.numpad button').forEach(b=>b.disabled=true);
+  }else if(q.type==='boat'){
+    const sel=document.querySelector('.boat-wrap.selected');
+    if(!sel)return;
+    userAns=+sel.dataset.idx;
+    correct=(userAns===q.answer);
+    document.querySelectorAll('.boat-wrap').forEach((w,i)=>{
+      w.classList.remove('selected');
+      w.style.pointerEvents='none';
+      if(i===q.answer)w.classList.add('correct');
+      else if(i===userAns)w.classList.add('wrong');
+    });
+  }else if(q.type==='sort-cups'){
+    userAns=[...q._state];
+    correct=userAns.every((v,i)=>v===q.answer[i]);
+    document.querySelectorAll('.sort-item,.btn-reset').forEach(b=>b.style.pointerEvents='none');
+    q.waters.forEach((w,i)=>{
+      const lbl=document.getElementById('sortLabel'+i);
+      if(userAns[i]===q.answer[i]){lbl.style.color='#52c41a';}
+      else{lbl.style.color='#ff4d4f';lbl.textContent=userAns[i]+'→'+q.answer[i];}
+    });
+  }else if(q.type==='balance'){
+    const sel=document.querySelector('.opt-btn.selected');
+    if(!sel)return;
+    const idx=[...sel.parentElement.children].indexOf(sel);
+    userAns=idx;
+    correct=(userAns===q.answer);
+    document.querySelectorAll('.opt-btn').forEach((b,i)=>{
+      b.style.pointerEvents='none';
+      if(i===q.answer)b.classList.add('correct');
+      else if(i===userAns)b.classList.add('wrong');
+    });
+  }
+
+  // 反馈
+  userAnswers.push({q,userAns,correct});
+  if(correct){
+    score+=20;correctCnt++;
+    showFloat('✅','#52c41a');
+    fireConfetti();
+  }else{
+    showFloat('❌','#ff4d4f');
+    // 显示提示
+    const hint=document.getElementById('questionHint');
+    hint.style.display='block';
+    hint.innerHTML='💡 <b>乐乐老师提示：</b>'+q.hint;
+  }
+
+  document.getElementById('submitBtn').disabled=true;
+  setTimeout(()=>{
+    currentQ++;
+    if(currentQ<l.questions.length){
+      renderQuestion();
+    }else{
+      showResult();
+    }
+  },correct?900:2000);
+}
+
+function showFloat(emoji,color){
+  const f=document.createElement('div');
+  f.className='feedback-float';
+  f.textContent=emoji;
+  f.style.color=color;
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),600);
+}
+
+function fireConfetti(){
+  const c=document.createElement('div');
+  c.className='confetti';
+  const colors=['#ff6b6b','#feca57','#48dbfb','#ff9ff3','#5f27cd','#54a0ff'];
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=Math.random()*100+'%';
+    p.style.top='-20px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=Math.random()*0.5+'s';
+    p.style.animationDuration=(Math.random()*1.5+2)+'s';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),3000);
+}
+
+// ======== 结果页 ========
+function showResult(){
+  const l=LEVELS[currentLevel];
+  const total=l.questions.length;
+  const rate=correctCnt/total;
+  let stars=rate>=1?3:rate>=0.75?2:rate>=0.5?1:0;
+
+  // 保存进度
+  const prev=progress[currentLevel]||{stars:0,score:0,total:0,correct:0};
+  progress[currentLevel]={
+    stars:Math.max(prev.stars,stars),
+    score:(prev.score||0)+score,
+    total:(prev.total||0)+total,
+    correct:(prev.correct||0)+correctCnt
+  };
+  saveProgress();
+
+  document.getElementById('resultEmoji').textContent=stars===3?'🏆':stars>=2?'🎉':stars>=1?'👍':'💪';
+  document.getElementById('resultTitle').textContent=stars===3?'全部答对，太厉害啦！':stars>=2?'做得真棒！':stars>=1?'闯关成功啦！':'再试一次会更好~';
+  document.getElementById('resultStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('resultStat').innerHTML=`
+    <div><span>答对题数</span><b>${correctCnt} / ${total}</b></div>
+    <div><span>正确率</span><b>${Math.round(rate*100)}%</b></div>
+    <div><span>本关积分</span><b>+${score}</b></div>
+    <div><span>获得星星</span><b style="color:#f5a623">${'⭐'.repeat(stars)}</b></div>
+  `;
+  // 下一关按钮
+  const next=document.getElementById('nextBtn');
+  if(currentLevel<LEVELS.length-1&&stars>=1){
+    next.textContent='➡️ 进入下一关';
+    next.onclick=()=>{openLevel(currentLevel+1);};
+  }else if(stars<1){
+    next.textContent='🔄 再挑战一次';
+    next.onclick=()=>{startLevel();};
+  }else{
+    next.textContent='🎊 看通关动画';
+    next.onclick=()=>{showScreen('winScreen');fireConfetti();fireConfetti();};
+  }
+  showScreen('resultScreen');
+  if(stars>=2)fireConfetti();
+}
+
+function nextAction(){
+  if(currentLevel<LEVELS.length-1){
+    openLevel(currentLevel+1);
+  }else{
+    showScreen('winScreen');
+  }
+}
+
+function resetProgress(){
+  if(confirm('确定要重置所有进度吗？星星和积分都会清零哦~')){
+    progress={};saveProgress();renderHome();
+  }
+}
+
+// 键盘支持
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('quizScreen').classList.contains('active')){
+    const inp=document.getElementById('numInput');
+    if(inp && /[0-9]/.test(e.key)){numPad(e.key);}
+    else if(e.key==='Backspace'){numPad('c');}
+    else if(e.key==='Enter'){const btn=document.getElementById('submitBtn');if(!btn.disabled)submitAnswer();}
+  }
+});
+
+// 初始化
+renderHome();
+</script>
+</body>
+</html>

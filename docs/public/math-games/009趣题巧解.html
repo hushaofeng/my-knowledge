@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>乐乐老师的趣题巧解</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 50%, #ddd6fe 100%);
+  min-height: 100vh;
+  padding: 16px;
+  overflow-x: hidden;
+}
+.stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite; }
+@keyframes twinkle { 0%,100%{opacity:.3;} 50%{opacity:1;} }
+.container { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.back-btn {
+  background: white; border: none; padding: 8px 14px; border-radius: 20px;
+  font-size: 14px; cursor: pointer; font-weight: 600; color: #9333ea;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.score-panel {
+  display: flex; gap: 12px;
+}
+.score-badge {
+  background: white; padding: 6px 12px; border-radius: 20px;
+  font-size: 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.card {
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(10px);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(147, 51, 234, .1);
+  margin-bottom: 16px;
+}
+
+h1 {
+  text-align: center; font-size: 28px;
+  background: linear-gradient(135deg, #ec4899, #9333ea);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.subtitle { text-align: center; color: #7c3aed; font-size: 15px; margin-bottom: 20px; }
+
+.home-illu {
+  text-align: center; font-size: 90px; margin: 10px 0 20px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+.teacher-box {
+  background: linear-gradient(135deg, #fef3c7, #fce7f3);
+  border-radius: 16px; padding: 16px; margin-bottom: 20px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.teacher-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: linear-gradient(135deg, #f472b6, #c084fc);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+.teacher-text { font-size: 15px; line-height: 1.6; color: #4b5563; }
+.teacher-text b { color: #db2777; }
+
+.btn-primary {
+  width: 100%; padding: 14px; border: none; border-radius: 16px;
+  background: linear-gradient(135deg, #ec4899, #9333ea);
+  color: white; font-size: 18px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(147,51,234,.3);
+  transition: transform .1s;
+}
+.btn-primary:active { transform: scale(.97); }
+.btn-primary:disabled { opacity: .5; }
+
+.level-list { display: grid; gap: 12px; margin-top: 12px; }
+.level-item {
+  background: white; border-radius: 16px; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  border: 2px solid transparent;
+}
+.level-item:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.level-item.locked { opacity: .5; cursor: not-allowed; }
+.level-icon {
+  width: 50px; height: 50px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+.level-info { flex: 1; }
+.level-name { font-size: 16px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+.level-desc { font-size: 12px; color: #6b7280; }
+.level-stars { display: flex; gap: 2px; font-size: 16px; }
+.star-empty { color: #d1d5db; }
+.star-full { color: #fbbf24; }
+
+.q-text {
+  font-size: 18px; font-weight: 600; color: #1f2937;
+  line-height: 1.6; margin-bottom: 16px;
+}
+.q-img {
+  background: #f9fafb; border-radius: 16px; padding: 16px;
+  margin-bottom: 16px; text-align: center; overflow-x: auto;
+}
+.options { display: grid; gap: 10px; margin-bottom: 16px; }
+.opt-btn {
+  padding: 14px; border: 2px solid #e5e7eb; border-radius: 14px;
+  background: white; font-size: 16px; cursor: pointer;
+  font-weight: 600; color: #374151; text-align: left;
+  transition: all .2s;
+}
+.opt-btn:hover { border-color: #c084fc; background: #faf5ff; }
+.opt-btn.selected { border-color: #9333ea; background: #faf5ff; }
+.opt-btn.correct { border-color: #10b981; background: #d1fae5; color: #065f46; }
+.opt-btn.wrong { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+
+.input-row {
+  display: flex; gap: 10px; align-items: center; margin: 12px 0;
+  font-size: 18px; flex-wrap: wrap; justify-content: center;
+}
+.input-box {
+  width: 70px; height: 44px; border: 2px solid #c084fc; border-radius: 10px;
+  font-size: 22px; text-align: center; font-weight: 700; color: #9333ea;
+  background: #faf5ff; outline: none;
+}
+.input-box:focus { border-color: #9333ea; }
+
+.eq {
+  display: flex; align-items: center; gap: 8px; justify-content: center;
+  flex-wrap: wrap; font-size: 22px; font-weight: 700; color: #1f2937;
+  margin: 12px 0;
+}
+
+.feedback {
+  padding: 14px; border-radius: 12px; margin: 12px 0;
+  font-weight: 600; font-size: 15px; display: none;
+}
+.feedback.ok { background: #d1fae5; color: #065f46; display: block; }
+.feedback.no { background: #fee2e2; color: #991b1b; display: block; }
+
+.keypad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  max-width: 300px; margin: 0 auto 12px;
+}
+.key {
+  padding: 14px; border: none; border-radius: 12px;
+  background: white; font-size: 20px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06); color: #374151;
+}
+.key:active { background: #f3f4f6; }
+.key-submit { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.key-del { background: #fef3c7; color: #92400e; }
+
+.progress-bar {
+  height: 8px; background: #f3e8ff; border-radius: 4px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, #ec4899, #9333ea);
+  transition: width .3s; border-radius: 4px;
+}
+.q-index { text-align: center; font-size: 14px; color: #9ca3af; margin-bottom: 12px; }
+
+.result-card { text-align: center; padding: 30px 20px; }
+.big-emoji { font-size: 80px; margin-bottom: 16px; animation: bounce .6s; }
+@keyframes bounce { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+.result-title { font-size: 26px; font-weight: 700; color: #9333ea; margin-bottom: 8px; }
+.result-sub { font-size: 15px; color: #6b7280; margin-bottom: 20px; }
+.stars-result { font-size: 46px; margin-bottom: 16px; letter-spacing: 6px; }
+.result-stats {
+  display: flex; justify-content: center; gap: 24px; margin-bottom: 20px;
+}
+.stat-item { text-align: center; }
+.stat-num { font-size: 28px; font-weight: 700; color: #ec4899; }
+.stat-label { font-size: 13px; color: #6b7280; margin-top: 2px; }
+.result-btns { display: grid; gap: 10px; }
+
+.medal {
+  width: 110px; height: 110px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 56px; box-shadow: 0 8px 20px rgba(245,158,11,.4);
+  border: 6px solid #fcd34d;
+}
+
+/* 蜗牛爬井动画 */
+.well-svg { max-width: 220px; margin: 0 auto; display: block; }
+.animal-btn {
+  background: #fef3c7; border: 2px dashed #fbbf24; color: #92400e;
+  padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer;
+  font-size: 14px; margin: 4px;
+}
+
+/* 锯木头动画 */
+.saw-log { display: flex; justify-content: center; align-items: flex-end; gap: 0; margin: 10px 0; }
+
+/* 剪角交互 */
+.cut-option {
+  display: inline-block; width: 80px; padding: 10px; margin: 4px;
+  border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer;
+  text-align: center; font-size: 13px; font-weight: 600; background: white;
+}
+.cut-option:hover { border-color: #c084fc; }
+.cut-option.selected { border-color: #9333ea; background: #faf5ff; }
+
+/* 空瓶换汽水 */
+.bottle-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; font-size: 28px; }
+
+.confetti {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 999; overflow: hidden;
+}
+.confetti-piece {
+  position: absolute; width: 10px; height: 10px;
+  animation: confetti-fall 2s ease-in forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+.records-card { display: none; }
+.record-item {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6; font-size: 14px;
+}
+.record-item:last-child { border-bottom: none; }
+.badge-chip {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 12px; font-weight: 600; margin: 2px;
+}
+
+.back-home-link {
+  display: inline-block; margin-top: 8px; color: #9333ea;
+  font-size: 14px; cursor: pointer; text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  .card { padding: 18px; border-radius: 20px; }
+  h1 { font-size: 22px; }
+  .q-text { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="stars-bg" id="starsBg"></div>
+<div class="container">
+
+  <!-- 首页 -->
+  <div id="homePage">
+    <div class="top-bar">
+      <button class="back-btn" onclick="showCollection()">🏠 返回合集</button>
+      <div class="score-panel">
+        <div class="score-badge">⭐ <span id="totalStars">0</span></div>
+        <div class="score-badge">🏆 <span id="totalScore">0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="home-illu">🤔🧩💡</div>
+      <h1>趣题巧解大冒险</h1>
+      <p class="subtitle">乐乐老师陪你动动脑 · 脑筋急转弯</p>
+      <div class="teacher-box">
+        <div class="teacher-avatar">👩‍🏫</div>
+        <div class="teacher-text">
+          小朋友好！我是<b>乐乐老师</b>～这一讲都是<b>动脑筋的趣题</b>！
+          不用复杂计算，只要<b>多想一步、别掉陷阱</b>就能解开～
+          比如蜗牛爬井要单独算最后一天、锯木头次数比段数少1、年龄差永远不变哦！开始挑战吧！
+        </div>
+      </div>
+      <button class="btn-primary" onclick="startGame()">🚀 开始挑战</button>
+      <button class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,#f59e0b,#ef4444);" onclick="showRecords()">📊 我的学习记录</button>
+    </div>
+
+    <div class="card" id="levelListCard">
+      <h3 style="margin-bottom:12px;color:#9333ea;">🗺️ 关卡地图</h3>
+      <div class="level-list" id="levelList"></div>
+    </div>
+
+    <div class="card records-card" id="recordsCard">
+      <h3 style="margin-bottom:12px;color:#9333ea;">📊 我的学习记录</h3>
+      <div id="recordsContent"></div>
+      <button class="btn-primary" style="margin-top:12px;background:#9ca3af;" onclick="resetProgress()">🔄 重置所有进度</button>
+    </div>
+  </div>
+
+  <!-- 游戏页 -->
+  <div id="gamePage" style="display:none;">
+    <div class="top-bar">
+      <button class="back-btn" onclick="backHome()">⬅ 返回</button>
+      <div class="score-panel">
+        <div class="score-badge">⭐ <span id="curScore">0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="text-align:center;font-size:15px;font-weight:700;color:#9333ea;margin-bottom:6px;" id="curLevelName"></div>
+      <div class="q-index"><span id="curQIdx">1</span> / <span id="curTotal">1</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+      <div class="teacher-box" id="qHint"></div>
+      <div id="qContent"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-primary" id="submitBtn" onclick="submitAnswer()">✨ 提交答案</button>
+      <button class="btn-primary" id="nextBtn" style="display:none;margin-top:8px;background:linear-gradient(135deg,#3b82f6,#6366f1);" onclick="nextQuestion()">下一题 ➡️</button>
+    </div>
+  </div>
+
+  <!-- 结算页 -->
+  <div id="resultPage" style="display:none;">
+    <div class="card result-card">
+      <div class="medal" id="medalIcon">🏆</div>
+      <div class="big-emoji" id="bigEmoji">🎉</div>
+      <div class="result-title" id="resultTitle">关卡完成！</div>
+      <div class="result-sub" id="resultSub">你真棒！</div>
+      <div class="stars-result" id="starsResult">⭐⭐⭐</div>
+      <div class="result-stats">
+        <div class="stat-item"><div class="stat-num" id="rCorrect">0</div><div class="stat-label">答对</div></div>
+        <div class="stat-item"><div class="stat-num" id="rScore">0</div><div class="stat-label">积分</div></div>
+        <div class="stat-item"><div class="stat-num" id="rRate">0%</div><div class="stat-label">正确率</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-primary" onclick="nextLevel()">🚀 下一关</button>
+        <button class="btn-primary" style="background:linear-gradient(135deg,#3b82f6,#6366f1);" onclick="retryLevel()">🔄 再玩一次</button>
+        <button class="btn-primary" style="background:#9ca3af;" onclick="backHome()">🏠 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="confetti" id="confettiBox"></div>
+
+<script>
+const SAVE_KEY = 'quqiaojie_save_v1';
+let gameData = {
+  totalStars: 0,
+  totalScore: 0,
+  levels: {},
+  history: []
+};
+
+function saveData() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(gameData)); } catch(e){}
+}
+function loadData() {
+  try {
+    const d = localStorage.getItem(SAVE_KEY);
+    if (d) gameData = Object.assign(gameData, JSON.parse(d));
+  } catch(e){}
+}
+loadData();
+
+// 关卡数据
+const LEVELS = [
+  {
+    id: 1, name: '脑筋转转转', icon: '🤔', color: '#ec4899',
+    desc: '有趣的脑筋急转弯',
+    hint: '脑筋急转弯可不按常理出牌哦！小心题目里的"陷阱"！',
+    questions: [
+      {
+        q: '1️⃣ 5千克石头和5千克棉花，哪一种比较重？',
+        type: 'single',
+        options: ['石头重', '棉花重', '一样重', '不知道'],
+        answer: 2,
+        explain: '都是5千克呀！别被"石头比棉花硬"骗了~'
+      },
+      {
+        q: '2️⃣ 安迪、乐乐、琳达、威尔四个人一起玩扑克牌，一共玩了40分钟，他们每人玩了多长时间？',
+        type: 'single',
+        options: ['10分钟', '20分钟', '40分钟', '160分钟'],
+        answer: 2,
+        explain: '一起玩的嘛，大家都玩了整整40分钟~'
+      },
+      {
+        q: '3️⃣ 3匹马拉着一辆车跑了12千米，1匹马跑了多少千米？',
+        type: 'single',
+        options: ['4千米', '12千米', '36千米', '6千米'],
+        answer: 1,
+        explain: '三匹马一起拉着车跑，每匹马都跑了12千米！'
+      },
+      {
+        q: '4️⃣ 如果3只猫同时吃3条鱼，需要3分钟。按同样的速度，10只猫同时吃掉10条鱼，需要多长时间？',
+        type: 'single',
+        options: ['3分钟', '10分钟', '30分钟', '1分钟'],
+        answer: 0,
+        explain: '每只猫各吃一条鱼，同时吃还是3分钟！'
+      },
+      {
+        q: '5️⃣ 天津的小林在上海有个做医生的哥哥，而这个上海哥哥在天津却没有弟弟，这是为什么？',
+        type: 'single',
+        options: ['哥哥忘啦', '小林是妹妹', '小林是姐姐', '哥哥没有弟弟'],
+        answer: 1,
+        explain: '哈哈！因为小林是女孩子，是哥哥的妹妹，不是弟弟~'
+      }
+    ]
+  },
+  {
+    id: 2, name: '锯木头小木匠', icon: '🪓', color: '#f59e0b',
+    desc: '锯一锯，数一数次数',
+    hint: '锯木头有秘诀：锯的<b>次数 = 段数 − 1</b>！比如锯成2段只需要锯1次哦！',
+    questions: [
+      {
+        q: '1️⃣ 小玲把一根木头锯成5段，锯一次需要1分钟，她一共需要几分钟？',
+        type: 'input',
+        svg: 'sawLog(5,2)',
+        answer: 4,
+        unit: '分钟',
+        explain: '锯成5段需要锯4次，每次1分钟，共4分钟！'
+      },
+      {
+        q: '2️⃣ 小毛毛把一根铁丝锯成5段，锯一次需要2分钟，一共需要几分钟？',
+        type: 'input',
+        svg: 'sawLog(5,2,"#9ca3af")',
+        answer: 8,
+        unit: '分钟',
+        explain: '锯成5段锯4次，每次2分钟：4×2=8分钟！'
+      },
+      {
+        q: '3️⃣ 把一根木头锯成3段，每锯一次要3分钟，一共要锯多少分钟？',
+        type: 'input',
+        svg: 'sawLog(3,2)',
+        answer: 6,
+        unit: '分钟',
+        explain: '锯3段只要锯2次：2×3=6分钟！'
+      },
+      {
+        q: '4️⃣ 一根绳子剪4次，能剪成几段？',
+        type: 'input',
+        svg: 'sawLog(5,1,"#f59e0b","绳子")',
+        answer: 5,
+        unit: '段',
+        explain: '剪n次得n+1段，剪4次就是5段！'
+      }
+    ]
+  },
+  {
+    id: 3, name: '蜗牛爬井', icon: '🐌', color: '#10b981',
+    desc: '白天爬晚上滑',
+    hint: '蜗牛爬井要注意：<b>最后一天白天爬上去就不会再滑下来啦！</b>要单独算哦~',
+    questions: [
+      {
+        q: '1️⃣ 一只蜗牛掉到深6米的井里，白天向上爬2米，晚上下滑1米，蜗牛会在第几天爬出井外？',
+        type: 'single',
+        svg: 'wellSnail(6,2,1)',
+        options: ['第4天', '第5天', '第6天', '第7天'],
+        answer: 1,
+        explain: '前4天每天净爬1米（到4米），第5天白天爬2米直接到6米爬出去了！不用滑啦~'
+      },
+      {
+        q: '2️⃣ 一只蜗牛从井底向上爬，白天上爬3米，晚上下滑2米，井深10米，几天爬出井？',
+        type: 'single',
+        svg: 'wellSnail(10,3,2)',
+        options: ['8天', '9天', '10天', '7天'],
+        answer: 0,
+        explain: '前7天每天净爬1米（到7米），第8天白天爬3米直接到10米出井！'
+      },
+      {
+        q: '3️⃣ 一只青蛙掉进2米深的光滑枯井，每次跳50厘米（半米）高，需要跳几次才能跳出枯井？',
+        type: 'single',
+        svg: 'wellSnail(2,0.5,0.5,"🐸")',
+        options: ['4次', '5次', '永远跳不出去', '3次'],
+        answer: 2,
+        explain: '井壁光滑！青蛙每次跳到半米高又会滑回井底，永远跳不出去哦~'
+      }
+    ]
+  },
+  {
+    id: 4, name: '排队与看书', icon: '📖', color: '#3b82f6',
+    desc: '排队和看书的小陷阱',
+    hint: '看书问题：<b>结束页 − 开始页 + 1</b>；排队算总人数要<b>减1</b>，因为自己数了两次哦！',
+    questions: [
+      {
+        q: '1️⃣ 乐乐从第10页看到20页，她一共看了多少页的书？',
+        type: 'input',
+        svg: 'bookPages(10,20)',
+        answer: 11,
+        unit: '页',
+        explain: '20−10+1=11页！因为第10页和第20页都算看了~'
+      },
+      {
+        q: '2️⃣ 一队同学排队，从左边数小平排第3，从右边数小平排第6，一共有多少同学？',
+        type: 'input',
+        svg: 'queue(3,6,"小平")',
+        answer: 8,
+        unit: '人',
+        explain: '3+6−1=8人！减1是因为小平被数了两次~'
+      },
+      {
+        q: '3️⃣ 在8名排成一排的男同学中，每2个男同学之间插进1名女同学，可以插进多少女同学？',
+        type: 'input',
+        svg: 'insertQueue(8,"👦","👧")',
+        answer: 7,
+        unit: '名',
+        explain: '8个人之间有7个空，每个插1个女同学，共7名！'
+      },
+      {
+        q: '4️⃣ 9名同学排成一排，每两个同学之间再插入1个同学，现在一共有多少人？',
+        type: 'input',
+        svg: 'insertQueue(9,"👧","🧒")',
+        answer: 17,
+        unit: '人',
+        explain: '9人间有8个空，插入8人，9+8=17人！'
+      },
+      {
+        q: '5️⃣ 萌萌参加国际象棋比赛，她和18位参赛选手每一位都握了一次手，一共有多少人参加比赛？',
+        type: 'input',
+        answer: 19,
+        unit: '人',
+        explain: '别忘了萌萌自己也是选手！18+1=19人~'
+      }
+    ]
+  },
+  {
+    id: 5, name: '年龄差不变', icon: '👧', color: '#8b5cf6',
+    desc: '过几年年龄差都不变',
+    hint: '记住哦：<b>两个人的年龄差永远不变！</b>你长一岁，对方也长一岁，差的岁数不变~',
+    questions: [
+      {
+        q: '1️⃣ 乐乐今年8岁，姐姐比她大5岁，再过4年，姐姐比她大几岁？',
+        type: 'input',
+        svg: 'ageChart(8,5)',
+        answer: 5,
+        unit: '岁',
+        explain: '年龄差永远不变！不管过多少年都是大5岁~'
+      },
+      {
+        q: '2️⃣ 妞妞今年9岁，姐姐今年16岁，7年后姐姐比妞妞大几岁？',
+        type: 'input',
+        svg: 'ageChart(9,7)',
+        answer: 7,
+        unit: '岁',
+        explain: '16−9=7岁，7年后差还是7岁！'
+      },
+      {
+        q: '3️⃣ 小明今年6岁，小强今年4岁，2年后，小明比小强大几岁？',
+        type: 'input',
+        svg: 'ageChart(6,2)',
+        answer: 2,
+        unit: '岁',
+        explain: '6−4=2岁，再过几年都差2岁！'
+      }
+    ]
+  },
+  {
+    id: 6, name: '剪角大探索', icon: '✂️', color: '#f43f5e',
+    desc: '剪一剪，数一数角',
+    hint: '一张正方形纸剪一个角有<b>三种</b>可能哦！沿着不同位置剪，剩下的角数量不一样，要考虑全面~',
+    questions: [
+      {
+        q: '1️⃣ 一张正方形纸，剪去1个角，现在还剩几个角？（点击你认为正确的答案，可多选）',
+        type: 'multi',
+        svg: 'cutSquare()',
+        options: ['3个角', '4个角', '5个角', '6个角'],
+        answer: [0,1,2],
+        explain: '三种剪法三种结果：沿对角线剪→3个角，从一个角剪到对边→4个角，沿两条边中间剪→5个角！'
+      },
+      {
+        q: '2️⃣ 一个三角形剪掉一个角后，还剩几个角？（点击你认为正确的答案，可多选）',
+        type: 'multi',
+        svg: 'cutTriangle()',
+        options: ['2个角', '3个角', '4个角'],
+        answer: [1,2],
+        explain: '沿顶点剪→还是3个角；沿两条边中间剪→变成4个角！'
+      },
+      {
+        q: '3️⃣ 一张长方形纸沿直线剪一刀，剩下的不可能是几个角？',
+        type: 'single',
+        options: ['3个角', '4个角', '5个角', '6个角'],
+        answer: 3,
+        explain: '一刀最多增加1个角，长方形原来4个角，剪一刀最多变5个角，不可能变6个角~'
+      }
+    ]
+  },
+  {
+    id: 7, name: '空瓶换汽水', icon: '🍼', color: '#06b6d4',
+    desc: '换一换，喝得最多',
+    hint: '空瓶换汽水要记住：最后<b>可以先借1个空瓶</b>，喝完还回去，这样就能多喝1瓶啦！',
+    questions: [
+      {
+        q: '1️⃣ 每3个空瓶可以换1瓶汽水，安迪买了2瓶汽水，最多能喝到几瓶？（可以借空瓶）',
+        type: 'single',
+        svg: 'bottleSwap(2)',
+        options: ['2瓶', '3瓶', '4瓶'],
+        answer: 1,
+        explain: '买2瓶喝掉→借1空瓶凑3个→换1瓶喝掉→空瓶还回去，共喝3瓶！'
+      },
+      {
+        q: '2️⃣ 每3个空瓶换1瓶汽水，安迪买了3瓶，最多能喝几瓶？',
+        type: 'single',
+        svg: 'bottleSwap(3)',
+        options: ['3瓶', '4瓶', '5瓶'],
+        answer: 1,
+        explain: '3瓶喝完→3空瓶换1瓶→喝完剩1空瓶不够，共喝4瓶！'
+      },
+      {
+        q: '3️⃣ 每3个空瓶换1瓶汽水，安迪买了18瓶汽水（可以借瓶），最多能喝多少瓶？',
+        type: 'input',
+        svg: 'bottleSwap(18)',
+        answer: 27,
+        unit: '瓶',
+        explain: '18+6+2+1(借1空瓶凑3)=27瓶！最后3个空瓶换1瓶喝完还瓶~'
+      },
+      {
+        q: '4️⃣ 阿凡提花600元买毛驴，640元卖出；又650元买回，680元卖出。一共赚了多少钱？',
+        type: 'input',
+        answer: 80,
+        unit: '元',
+        explain: '第一次买卖赚640−600=40元；第二次赚680−650=40元，共赚80元！'
+      },
+      {
+        q: '5️⃣ 妈妈给你9元买橡皮，一块橡皮2元，能买几块，还剩多少钱？（只填能买几块）',
+        type: 'input',
+        answer: 4,
+        unit: '块',
+        explain: '4块橡皮花8元，还剩1元钱~'
+      },
+      {
+        q: '6️⃣ 笼子里鸡和鸭各50只，黄鼠狼叼走3只小鸡，妈妈又买了4只鸡和4只鸭，现在谁多？多几只？（只填多几只）',
+        type: 'input',
+        answer: 3,
+        unit: '只',
+        explain: '鸡：50-3+4=51只；鸭：50+4=54只；54-51=3只，鸭多3只！'
+      }
+    ]
+  }
+];
+
+// 星空
+(function(){
+  const box = document.getElementById('starsBg');
+  for(let i=0;i<40;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.width = s.style.height = (2+Math.random()*3)+'px';
+    s.style.animationDelay = Math.random()*3+'s';
+    box.appendChild(s);
+  }
+})();
+
+// SVG 绘制函数
+function svgStart(w,h){return `<svg class="well-svg" viewBox="0 0 ${w} ${h}" width="100%">`;}
+function svgEnd(){return '</svg>';}
+
+function sawLog(segments, cuts, color='#92400e', label='木头'){
+  // 画锯成segments段的木头
+  const w = 260, h = 80;
+  let s = svgStart(w,h);
+  const segW = (w-40)/segments;
+  for(let i=0;i<segments;i++){
+    const x = 20+i*segW;
+    s += `<rect x="${x}" y="20" width="${segW-2}" height="40" rx="6" fill="${color}" opacity="${.85+i%2*.1}"/>`;
+    s += `<ellipse cx="${x+segW-2}" cy="40" rx="4" ry="20" fill="${color}"/>`;
+  }
+  // 画锯齿
+  for(let i=1;i<segments;i++){
+    const x = 20+i*segW;
+    s += `<line x1="${x}" y1="15" x2="${x}" y2="65" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/>`;
+    s += `<text x="${x}" y="12" text-anchor="middle" font-size="14" fill="#ef4444">✂️</text>`;
+  }
+  s += `<text x="${w/2}" y="78" text-anchor="middle" font-size="13" fill="#6b7280">${label}锯成${segments}段，需要锯${segments-1}次</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function wellSnail(depth, up, down, animal='🐌'){
+  const w = 160, h = depth*30+60;
+  let s = svgStart(w,h);
+  // 井壁
+  s += `<rect x="40" y="30" width="80" height="${depth*30}" fill="#78716c" rx="4"/>`;
+  s += `<rect x="46" y="30" width="68" height="${depth*30}" fill="#44403c"/>`;
+  // 水
+  s += `<rect x="46" y="${30+depth*30-10}" width="68" height="10" fill="#3b82f6" opacity=".7"/>`;
+  // 井沿
+  s += `<rect x="30" y="22" width="100" height="12" fill="#57534e" rx="3"/>`;
+  // 刻度
+  for(let i=1;i<=depth;i++){
+    s += `<text x="32" y="${30+depth*30 - i*30+5}" font-size="11" fill="#d1d5db">${i}米</text>`;
+    s += `<line x1="46" y1="${30+depth*30 - i*30}" x2="120" y2="${30+depth*30 - i*30}" stroke="#78716c" stroke-width=".5" stroke-dasharray="2,2"/>`;
+  }
+  // 蜗牛/青蛙 在井底
+  s += `<text x="80" y="${30+depth*30-14}" text-anchor="middle" font-size="22">${animal}</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function bookPages(start,end){
+  const w=280,h=120;
+  let s = svgStart(w,h);
+  const total = end-start+1;
+  const pageW = Math.min(30,(w-40)/total);
+  for(let i=0;i<total;i++){
+    const p = start+i;
+    const x = 20+i*pageW;
+    const isEnd = (p===start||p===end);
+    s += `<rect x="${x}" y="20" width="${pageW-2}" height="80" fill="${isEnd?'#fbbf24':'#fff'}" stroke="#d1d5db"/>`;
+    if(p%5===0 || isEnd){
+      s += `<text x="${x+pageW/2-1}" y="70" text-anchor="middle" font-size="${pageW<20?8:11}" fill="${isEnd?'#92400e':'#9ca3af'}" font-weight="${isEnd?'bold':'normal'}">${p}</text>`;
+    }
+  }
+  s += `<text x="${w/2}" y="115" text-anchor="middle" font-size="12" fill="#6b7280">从第${start}页到第${end}页</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function queue(l,r,name){
+  const w=300,h=80;
+  let s=svgStart(w,h);
+  const tot=l+r-1;
+  for(let i=0;i<tot;i++){
+    const x = 20+i*(w-40)/(tot-1||1);
+    const isMe = (i===l-1);
+    s += `<circle cx="${x}" cy="40" r="16" fill="${isMe?'#fbbf24':'#dbeafe'}"/>`;
+    s += `<text x="${x}" y="45" text-anchor="middle" font-size="14">${isMe?'🙋':'🧑'}</text>`;
+  }
+  s += `<text x="${w/2}" y="75" text-anchor="middle" font-size="12" fill="#6b7280">左数${name}第${l}，右数第${r}</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function insertQueue(n, boy, girl){
+  const w=300,h=80;
+  let s=svgStart(w,h);
+  const chars=[];
+  for(let i=0;i<n;i++){
+    chars.push(boy);
+    if(i<n-1) chars.push(girl);
+  }
+  const cw=(w-20)/chars.length;
+  for(let i=0;i<chars.length;i++){
+    s += `<text x="${10+i*cw+cw/2}" y="50" text-anchor="middle" font-size="${cw<20?14:20}">${chars[i]}</text>`;
+  }
+  s += `<text x="${w/2}" y="75" text-anchor="middle" font-size="12" fill="#6b7280">${n}个男生之间插${n-1}个女生</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function ageChart(young, diff){
+  const w=220,h=100;
+  let s=svgStart(w,h);
+  const old=young+diff;
+  const unit=4;
+  const youngH=young*unit;
+  const oldH=old*unit;
+  s += `<rect x="50" y="${90-youngH}" width="40" height="${youngH}" fill="#60a5fa" rx="4"/>`;
+  s += `<text x="70" y="100" text-anchor="middle" font-size="13" fill="#1e40af">乐乐${young}岁</text>`;
+  s += `<rect x="130" y="${90-oldH}" width="40" height="${oldH}" fill="#f472b6" rx="4"/>`;
+  s += `<text x="150" y="100" text-anchor="middle" font-size="13" fill="#9d174d">姐姐${old}岁</text>`;
+  s += `<rect x="92" y="${90-oldH}" width="36" height="${diff*unit}" fill="#fde047" opacity=".6"/>`;
+  s += `<text x="110" y="${90-oldH/2+4}" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">差${diff}</text>`;
+  s += svgEnd();
+  return s;
+}
+
+function cutSquare(){
+  const w=340,h=110;
+  let s=svgStart(w,h);
+  // 三种剪法
+  const cuts=[
+    {x:20,desc:'对角剪→3角',line:[[0,0],[80,80]],ans:3},
+    {x:120,desc:'角到对边→4角',line:[[0,0],[80,40]],ans:4},
+    {x:220,desc:'两边中间→5角',line:[[20,0],[60,80]],ans:5}
+  ];
+  cuts.forEach(c=>{
+    s+=`<rect x="${c.x}" y="10" width="80" height="80" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>`;
+    const [p1,p2]=c.line;
+    s+=`<line x1="${c.x+p1[0]}" y1="${10+p1[1]}" x2="${c.x+p2[0]}" y2="${10+p2[1]}" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/>`;
+    s+=`<text x="${c.x+40}" y="105" text-anchor="middle" font-size="11" fill="#6b7280">${c.desc}</text>`;
+    s+=`<text x="${c.x+10+p2[0]/2}" y="${p2[1]<40?10+p2[1]-2:10+p2[1]+14}" text-anchor="middle" font-size="18">✂️</text>`;
+  });
+  s+=svgEnd();
+  return s;
+}
+
+function cutTriangle(){
+  const w=260,h=110;
+  let s=svgStart(w,h);
+  // 两种剪法
+  // 沿顶点剪 → 3角
+  s+=`<polygon points="60,10 20,90 100,90" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>`;
+  s+=`<line x1="60" y1="10" x2="60" y2="90" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/>`;
+  s+=`<text x="60" y="105" text-anchor="middle" font-size="11" fill="#6b7280">沿顶点剪→3角</text>`;
+  // 两边中间剪 → 4角
+  s+=`<polygon points="200,10 160,90 240,90" fill="#ddd6fe" stroke="#7c3aed" stroke-width="2"/>`;
+  s+=`<line x1="175" y1="50" x2="225" y2="50" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/>`;
+  s+=`<text x="200" y="105" text-anchor="middle" font-size="11" fill="#6b7280">两边中间剪→4角</text>`;
+  s+=svgEnd();
+  return s;
+}
+
+function bottleSwap(n){
+  let s = '<div style="text-align:center;">';
+  s += `<div style="font-size:13px;color:#6b7280;margin-bottom:4px;">买了 ${n} 瓶汽水：</div>`;
+  s += '<div class="bottle-row">';
+  for(let i=0;i<n;i++) s+='🍼';
+  s += '</div></div>';
+  return s;
+}
+
+// 游戏状态
+let curLevel = 0, curQ = 0, curAnswers = 0, curCorrect = 0;
+let currentAnswer = null;
+let answered = false;
+
+function showStars(){
+  document.getElementById('totalStars').textContent = gameData.totalStars;
+  document.getElementById('totalScore').textContent = gameData.totalScore;
+}
+
+function renderLevels(){
+  const list = document.getElementById('levelList');
+  list.innerHTML = '';
+  LEVELS.forEach((lv,i)=>{
+    const saved = gameData.levels[lv.id] || {stars:0, score:0, unlocked:i===0};
+    const unlocked = i===0 || (gameData.levels[LEVELS[i-1].id] && gameData.levels[LEVELS[i-1].id].stars>=1);
+    saved.unlocked = unlocked;
+    const item = document.createElement('div');
+    item.className = 'level-item' + (unlocked?'':' locked');
+    let starsHtml = '';
+    for(let s=0;s<3;s++) starsHtml += `<span class="${s<saved.stars?'star-full':'star-empty'}">★</span>`;
+    item.innerHTML = `
+      <div class="level-icon" style="background:${lv.color}22;">${lv.icon}</div>
+      <div class="level-info">
+        <div class="level-name">第${i+1}关 · ${lv.name}</div>
+        <div class="level-desc">${lv.desc} · 最高${saved.score||0}分</div>
+      </div>
+      <div class="level-stars">${unlocked?starsHtml:'🔒'}</div>
+    `;
+    if(unlocked){
+      item.onclick = ()=>enterLevel(i);
+    }
+    list.appendChild(item);
+  });
+}
+
+function startGame(){
+  // 找到第一个未完成3星的关卡，或者从第一关开始
+  let target = 0;
+  for(let i=0;i<LEVELS.length;i++){
+    const s = gameData.levels[LEVELS[i].id];
+    if(!s || s.stars<1){ target=i; break; }
+    if(i===LEVELS.length-1) target=0;
+  }
+  enterLevel(target);
+}
+
+function enterLevel(idx){
+  curLevel = idx;
+  curQ = 0;
+  curCorrect = 0;
+  curAnswers = 0;
+  const lv = LEVELS[idx];
+  document.getElementById('homePage').style.display='none';
+  document.getElementById('resultPage').style.display='none';
+  document.getElementById('gamePage').style.display='block';
+  document.getElementById('curLevelName').textContent = `第${idx+1}关 · ${lv.name}`;
+  document.getElementById('curTotal').textContent = lv.questions.length;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  currentAnswer = null;
+  const lv = LEVELS[curLevel];
+  const q = lv.questions[curQ];
+  document.getElementById('curQIdx').textContent = curQ+1;
+  document.getElementById('progFill').style.width = ((curQ)/lv.questions.length*100)+'%';
+  document.getElementById('qHint').innerHTML = `<div class="teacher-avatar">👩‍🏫</div><div class="teacher-text">${lv.hint}</div>`;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('feedback').textContent='';
+  document.getElementById('submitBtn').style.display='block';
+  document.getElementById('nextBtn').style.display='none';
+
+  let html = `<div class="q-text">${q.q}</div>`;
+  if(q.svg){
+    html += `<div class="q-img">${eval(q.svg)}</div>`;
+  }
+  if(q.type==='single'){
+    html += '<div class="options">';
+    q.options.forEach((o,i)=>{
+      html += `<button class="opt-btn" data-i="${i}" onclick="selectSingle(this,${i})">${String.fromCharCode(65+i)}. ${o}</button>`;
+    });
+    html += '</div>';
+  } else if(q.type==='multi'){
+    currentAnswer = [];
+    html += '<div class="options">';
+    q.options.forEach((o,i)=>{
+      html += `<button class="opt-btn" data-i="${i}" onclick="selectMulti(this,${i})">${String.fromCharCode(65+i)}. ${o}</button>`;
+    });
+    html += '</div>';
+    html += '<p style="font-size:13px;color:#9333ea;text-align:center;">💡 这是多选题，可能有多个正确答案哦</p>';
+  } else if(q.type==='input'){
+    html += `<div class="input-row"><input type="text" class="input-box" id="ansInput" inputmode="numeric" pattern="[0-9]*" placeholder="?" onfocus="this.select()"><span style="font-size:16px;font-weight:600;color:#6b7280;">${q.unit||''}</span></div>`;
+    html += `<div class="keypad">
+      <button class="key" onclick="keyPress('1')">1</button>
+      <button class="key" onclick="keyPress('2')">2</button>
+      <button class="key" onclick="keyPress('3')">3</button>
+      <button class="key" onclick="keyPress('4')">4</button>
+      <button class="key" onclick="keyPress('5')">5</button>
+      <button class="key" onclick="keyPress('6')">6</button>
+      <button class="key" onclick="keyPress('7')">7</button>
+      <button class="key" onclick="keyPress('8')">8</button>
+      <button class="key" onclick="keyPress('9')">9</button>
+      <button class="key key-del" onclick="keyPress('del')">⌫</button>
+      <button class="key" onclick="keyPress('0')">0</button>
+      <button class="key key-submit" onclick="submitAnswer()">✓</button>
+    </div>`;
+  }
+  document.getElementById('qContent').innerHTML = html;
+  document.getElementById('curScore').textContent = curCorrect*10;
+  setTimeout(()=>{
+    const inp = document.getElementById('ansInput');
+    if(inp){
+      inp.focus();
+      inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter') submitAnswer();
+      });
+    }
+  },100);
+}
+
+function keyPress(k){
+  const inp = document.getElementById('ansInput');
+  if(!inp) return;
+  if(k==='del'){
+    inp.value = inp.value.slice(0,-1);
+  } else {
+    if(inp.value.length<4) inp.value += k;
+  }
+  inp.focus();
+}
+
+function selectSingle(btn, i){
+  if(answered) return;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  currentAnswer = i;
+}
+
+function selectMulti(btn, i){
+  if(answered) return;
+  if(!Array.isArray(currentAnswer)) currentAnswer=[];
+  const idx = currentAnswer.indexOf(i);
+  if(idx>=0){
+    currentAnswer.splice(idx,1);
+    btn.classList.remove('selected');
+  } else {
+    currentAnswer.push(i);
+    btn.classList.add('selected');
+  }
+}
+
+function submitAnswer(){
+  if(answered) return;
+  const lv = LEVELS[curLevel];
+  const q = lv.questions[curQ];
+  let correct = false;
+  let userAns;
+
+  if(q.type==='input'){
+    const inp = document.getElementById('ansInput');
+    userAns = parseInt(inp.value);
+    if(isNaN(userAns)){
+      showFeedback(false,'请输入答案哦~');
+      return;
+    }
+    correct = (userAns === q.answer);
+  } else if(q.type==='single'){
+    userAns = currentAnswer;
+    if(userAns===null || userAns===undefined){
+      showFeedback(false,'请选择一个答案~');
+      return;
+    }
+    correct = (userAns === q.answer);
+    const btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b=>b.classList.remove('correct','wrong'));
+    if(correct){
+      btns[userAns].classList.add('correct');
+    } else {
+      btns[userAns].classList.add('wrong');
+      btns[q.answer].classList.add('correct');
+    }
+  } else if(q.type==='multi'){
+    userAns = (currentAnswer||[]).slice().sort();
+    const correctAns = q.answer.slice().sort();
+    correct = (userAns.length===correctAns.length && userAns.every((v,i)=>v===correctAns[i]));
+    const btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b=>b.classList.remove('correct','wrong'));
+    btns.forEach((b,i)=>{
+      if(correctAns.includes(i)) b.classList.add('correct');
+      else if(userAns.includes(i)) b.classList.add('wrong');
+    });
+  }
+
+  curAnswers++;
+  if(correct) curCorrect++;
+  answered = true;
+  showFeedback(correct, q.explain, correct);
+  document.getElementById('submitBtn').style.display='none';
+  if(curQ < lv.questions.length-1){
+    document.getElementById('nextBtn').style.display='block';
+  } else {
+    document.getElementById('nextBtn').textContent = '🎉 查看结果';
+    document.getElementById('nextBtn').style.display='block';
+  }
+  document.getElementById('curScore').textContent = curCorrect*10;
+  if(correct) fireConfetti();
+}
+
+function showFeedback(ok, msg, celeb){
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback '+(ok?'ok':'no');
+  fb.innerHTML = (ok?'✅ 答对啦！':'❌ 再想想~') + `<br><span style="font-weight:400;font-size:14px;">${msg}</span>`;
+}
+
+function nextQuestion(){
+  const lv = LEVELS[curLevel];
+  if(curQ < lv.questions.length-1){
+    curQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById('gamePage').style.display='none';
+  document.getElementById('resultPage').style.display='block';
+  const lv = LEVELS[curLevel];
+  const rate = Math.round(curCorrect/lv.questions.length*100);
+  let stars = 1;
+  if(rate>=100) stars=3;
+  else if(rate>=75) stars=2;
+  else if(rate>=50) stars=1;
+  else stars=0;
+
+  const score = curCorrect*10;
+  const medalIcons = ['🤔','🤨','😊','🌟','🏆'];
+  const titles = ['加油呀！','不错哦！','真棒！','太厉害啦！','趣题小达人！'];
+  const subs = [
+    '再动动脑筋，下次一定更好！',
+    '已经很不错啦，再练练就更棒了~',
+    '你的小脑筋真灵活！',
+    '你真是个聪明的小侦探！',
+    '所有趣题都被你解开啦！颁发"趣题小达人"奖章！'
+  ];
+
+  document.getElementById('medalIcon').textContent = medalIcons[stars];
+  document.getElementById('bigEmoji').textContent = stars>=2?'🎉':stars>=1?'👍':'💪';
+  document.getElementById('resultTitle').textContent = titles[stars];
+  document.getElementById('resultSub').textContent = subs[stars];
+  let starsHtml = '';
+  for(let i=0;i<3;i++) starsHtml += i<stars?'⭐':'<span style="color:#d1d5db;">⭐</span>';
+  document.getElementById('starsResult').innerHTML = starsHtml;
+  document.getElementById('rCorrect').textContent = curCorrect+'/'+lv.questions.length;
+  document.getElementById('rScore').textContent = score;
+  document.getElementById('rRate').textContent = rate+'%';
+
+  // 保存
+  const prev = gameData.levels[lv.id] || {stars:0,score:0};
+  if(stars > prev.stars) prev.stars = stars;
+  if(score > prev.score) prev.score = score;
+  gameData.levels[lv.id] = prev;
+
+  // 更新总数（只有首次通关三星才更新）
+  let tStars=0, tScore=0;
+  LEVELS.forEach(l=>{
+    const s = gameData.levels[l.id];
+    if(s){ tStars += s.stars; tScore += s.score; }
+  });
+  gameData.totalStars = tStars;
+  gameData.totalScore = tScore;
+
+  gameData.history.unshift({
+    level: lv.name,
+    correct: curCorrect,
+    total: lv.questions.length,
+    score: score,
+    stars: stars,
+    time: new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+  });
+  if(gameData.history.length>20) gameData.history = gameData.history.slice(0,20);
+  saveData();
+
+  if(stars>=3) fireConfetti(150);
+}
+
+function nextLevel(){
+  if(curLevel < LEVELS.length-1){
+    enterLevel(curLevel+1);
+  } else {
+    backHome();
+  }
+}
+function retryLevel(){ enterLevel(curLevel); }
+function backHome(){
+  document.getElementById('gamePage').style.display='none';
+  document.getElementById('resultPage').style.display='none';
+  document.getElementById('homePage').style.display='block';
+  document.getElementById('recordsCard').style.display='none';
+  document.getElementById('levelListCard').style.display='block';
+  showStars();
+  renderLevels();
+}
+
+function showRecords(){
+  document.getElementById('levelListCard').style.display='none';
+  const rc = document.getElementById('recordsCard');
+  rc.style.display='block';
+  let html = `<div style="display:flex;gap:16px;margin-bottom:16px;text-align:center;">
+    <div style="flex:1;background:#fef3c7;padding:12px;border-radius:12px;">
+      <div style="font-size:24px;font-weight:700;color:#d97706;">${gameData.totalStars}</div>
+      <div style="font-size:12px;color:#92400e;">总星数</div>
+    </div>
+    <div style="flex:1;background:#dbeafe;padding:12px;border-radius:12px;">
+      <div style="font-size:24px;font-weight:700;color:#2563eb;">${gameData.totalScore}</div>
+      <div style="font-size:12px;color:#1e40af;">总积分</div>
+    </div>
+    <div style="flex:1;background:#dcfce7;padding:12px;border-radius:12px;">
+      <div style="font-size:24px;font-weight:700;color:#16a34a;">${Object.keys(gameData.levels).length}</div>
+      <div style="font-size:12px;color:#166534;">已通关</div>
+    </div>
+  </div>`;
+  html += '<h4 style="margin:12px 0 8px;color:#9333ea;">🏆 各关进度</h4>';
+  LEVELS.forEach((lv,i)=>{
+    const s = gameData.levels[lv.id];
+    const stars = s?s.stars:0;
+    const score = s?s.score:0;
+    let sh='';
+    for(let j=0;j<3;j++) sh+=j<stars?'⭐':'<span style="color:#d1d5db;">⭐</span>';
+    html += `<div class="record-item">
+      <span>${lv.icon} 第${i+1}关 ${lv.name}</span>
+      <span>${sh} ${score}分</span>
+    </div>`;
+  });
+  if(gameData.history.length){
+    html += '<h4 style="margin:16px 0 8px;color:#9333ea;">📝 最近练习记录</h4>';
+    gameData.history.forEach(h=>{
+      html += `<div class="record-item">
+        <span>${h.level}</span>
+        <span style="font-size:12px;color:#6b7280;">${h.time} · ${h.correct}/${h.total} · ${'⭐'.repeat(h.stars)}</span>
+      </div>`;
+    });
+  }
+  html += `<div style="text-align:center;margin-top:12px;"><span class="back-home-link" onclick="hideRecords()">← 返回关卡列表</span></div>`;
+  document.getElementById('recordsContent').innerHTML = html;
+}
+function hideRecords(){
+  document.getElementById('recordsCard').style.display='none';
+  document.getElementById('levelListCard').style.display='block';
+}
+function resetProgress(){
+  if(confirm('确定要清空所有学习记录重新开始吗？')){
+    gameData = {totalStars:0,totalScore:0,levels:{},history:[]};
+    saveData();
+    showStars();
+    renderLevels();
+    document.getElementById('recordsCard').style.display='none';
+    document.getElementById('levelListCard').style.display='block';
+  }
+}
+
+function showCollection(){
+  window.location.href = '学而思一年级数学思维游戏合集.html';
+}
+
+function fireConfetti(count=60){
+  const box = document.getElementById('confettiBox');
+  const colors = ['#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ef4444','#06b6d4'];
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left = Math.random()*100+'%';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay = Math.random()*.5+'s';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    if(Math.random()>.5) p.style.borderRadius='50%';
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),2500);
+  }
+}
+
+// 键盘支持
+document.addEventListener('keydown', e=>{
+  if(document.getElementById('gamePage').style.display!=='block') return;
+  if(answered) return;
+  const lv = LEVELS[curLevel];
+  const q = lv.questions[curQ];
+  if(q.type==='single'){
+    if(e.key>='1'&&e.key<='9'){
+      const n = parseInt(e.key)-1;
+      if(n<q.options.length){
+        const btns = document.querySelectorAll('.opt-btn');
+        selectSingle(btns[n],n);
+      }
+    }
+  }
+});
+
+// 初始化
+showStars();
+renderLevels();
+</script>
+</body>
+</html>
