@@ -377,6 +377,7 @@ body::before {
   </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // ============ 数据 ============
 const LEVELS = [
@@ -1171,6 +1172,7 @@ function submitAnswer() {
     state.totalScore += 10;
     fb.className = 'q-feedback show right';
     fb.innerHTML = '🎉 答对啦！真棒！' + flyStars();
+    if(window.Voice) Voice.right();
   } else {
     fb.className = 'q-feedback show wrong';
     fb.innerHTML = '😅 这一题有点难，正确答案已经高亮出来啦～';
@@ -1254,6 +1256,10 @@ function endLevel() {
     nextBtn.textContent = '🔒 先得1颗星解锁';
     nextBtn.onclick = null;
     nextBtn.style.opacity = .5;
+  }
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(state.levelIdx+1 >= LEVELS.length) Voice.finish(); else Voice.level();
   }
   updateHomeStats();
 }

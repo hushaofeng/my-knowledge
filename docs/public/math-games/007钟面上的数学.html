@@ -183,6 +183,7 @@ p.desc{text-align:center;color:#718096;font-size:16px;margin-bottom:20px;line-he
   </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // ============ SVG 钟面绘制 ============
 // h:0-12 m:0-59
@@ -479,6 +480,7 @@ function showFb(ok,msg){
   const fb=document.getElementById('fb');
   fb.className='feedback '+(ok?'ok':'bad');
   fb.textContent=msg;
+  if(ok && window.Voice) Voice.right();
 }
 
 // ============ 画钟表拖拽 ============
@@ -620,6 +622,11 @@ function finishLevel(){
   document.getElementById('resTitle').textContent=title;
   document.getElementById('resMsg').textContent=msg;
   document.getElementById('medal').textContent=medal;
+  // 语音：本关通过播报
+  if(window.Voice){
+    const isLast = LEVELS.findIndex(l=>l.id===curLevel.id) >= LEVELS.length-1;
+    if(isLast) Voice.finish(); else Voice.level();
+  }
   showScreen('result');
 }
 

@@ -158,6 +158,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gr
 </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // 星空背景
 const bg=document.getElementById('starsBg');
@@ -512,6 +513,7 @@ function submitAnswer(){
     curRight++;curScore+=10;
     fb.className='feedback correct';
     fb.innerHTML='🎉 答对啦！+10分 真棒！';
+    if(window.Voice) Voice.right();
     document.getElementById('curScore').textContent=curScore;
     celebrate();
     // 填到空里
@@ -580,6 +582,10 @@ function showResult(){
     ${stars>=3?'🌟 太厉害了，你是"生活小数学家"！':stars>=2?'👍 很棒，生活里的数学问题你都能解决了！':stars>=1?'💪 拿到1颗星，可以去下一关啦，多练几次会更棒！':'加油~再玩一次一定可以的！'}
   `;
   if(stars===3)bigCelebrate();
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(curLevel>=levels.length-1) Voice.finish(); else Voice.level();
+  }
 }
 
 function nextLevel(){

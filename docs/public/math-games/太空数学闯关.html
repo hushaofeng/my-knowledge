@@ -511,6 +511,7 @@
         </div>
     </div>
     
+<script src="audio/voice.js"></script>
     <script>
         // ==================== 游戏数据 ====================
         const PLANETS = [
@@ -894,6 +895,7 @@
                 gameState.correctCount++;
                 gameState.score += gameState.currentPlanet.pointsPerCorrect;
                 document.getElementById('feedback').innerHTML = '<span class="text-green-400">✓ 回答正确！真棒！</span>';
+                if (window.Voice) Voice.right();
                 showRocket();
             } else {
                 document.getElementById('feedback').innerHTML = `<span class="text-red-400">✗ 正确答案是 ${currentQ.answer}</span>`;
@@ -1020,6 +1022,10 @@
                 nextBtn.textContent = '🔄 再试一次';
             }
             
+            // 语音：本关通过播报
+            if (window.Voice && stars >= 1) {
+                if (planet.id >= PLANETS.length) Voice.finish(); else Voice.level();
+            }
             showScreen('result-screen');
         }
         

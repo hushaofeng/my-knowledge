@@ -200,6 +200,7 @@ body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gr
 </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // ======== 星空背景 ========
 (function(){
@@ -735,6 +736,7 @@ function submitAnswer(){
   if(correct){
     score+=20;correctCnt++;
     showFloat('✅','#52c41a');
+    if(window.Voice) Voice.right();
     fireConfetti();
   }else{
     showFloat('❌','#ff4d4f');
@@ -819,6 +821,10 @@ function showResult(){
   }else{
     next.textContent='🎊 看通关动画';
     next.onclick=()=>{showScreen('winScreen');fireConfetti();fireConfetti();};
+  }
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(currentLevel>=LEVELS.length-1) Voice.finish(); else Voice.level();
   }
   showScreen('resultScreen');
   if(stars>=2)fireConfetti();

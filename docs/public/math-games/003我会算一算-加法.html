@@ -295,6 +295,7 @@
 
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // ============ 数据 ============
 const LEVELS = [
@@ -948,6 +949,7 @@ function checkAnswer(ok,correctMsg){
       <div class="text-green-700 font-bold">${correctMsg}</div>
     </div>`;
     miniCorrect();
+    if(window.Voice) Voice.right();
     document.getElementById('curStars').textContent=curRight;
     document.getElementById('curScore').textContent=curScore;
     setTimeout(nextQuestion,1200);
@@ -1044,6 +1046,10 @@ function finishLevel(){
 
   // 进度条最后一格
   document.getElementById('progressFill').style.width='100%';
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(curLevel.id+1 >= LEVELS.length) Voice.finish(); else Voice.level();
+  }
   show('result');
 }
 

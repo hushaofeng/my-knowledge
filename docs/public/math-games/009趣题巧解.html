@@ -338,6 +338,7 @@ h1 {
 </div>
 <div class="confetti" id="confettiBox"></div>
 
+<script src="audio/voice.js"></script>
 <script>
 const SAVE_KEY = 'quqiaojie_save_v1';
 let gameData = {
@@ -1020,6 +1021,7 @@ function showFeedback(ok, msg, celeb){
   const fb = document.getElementById('feedback');
   fb.className = 'feedback '+(ok?'ok':'no');
   fb.innerHTML = (ok?'✅ 答对啦！':'❌ 再想想~') + `<br><span style="font-weight:400;font-size:14px;">${msg}</span>`;
+  if(ok && window.Voice) Voice.right();
 }
 
 function nextQuestion(){
@@ -1058,6 +1060,10 @@ function showResult(){
   document.getElementById('bigEmoji').textContent = stars>=2?'🎉':stars>=1?'👍':'💪';
   document.getElementById('resultTitle').textContent = titles[stars];
   document.getElementById('resultSub').textContent = subs[stars];
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(curLevel>=LEVELS.length-1) Voice.finish(); else Voice.level();
+  }
   let starsHtml = '';
   for(let i=0;i<3;i++) starsHtml += i<stars?'⭐':'<span style="color:#d1d5db;">⭐</span>';
   document.getElementById('starsResult').innerHTML = starsHtml;

@@ -242,6 +242,7 @@ body{font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;b
   </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 // ===== 数据层 =====
 const LEVELS = [
@@ -741,6 +742,7 @@ function showFeedback(ok,msg){
   const fb=document.getElementById('feedback');
   fb.textContent=msg;
   fb.className='feedback show '+(ok?'correct':'wrong');
+  if(ok && window.Voice) Voice.right();
 }
 
 function nextFollowUp(q){
@@ -885,6 +887,10 @@ function showResult(){
     nextBtn.style.display='none';
   }
   if(stars>=3)launchBigConfetti();
+  // 语音：本关通过播报
+  if(window.Voice && stars>=1){
+    if(currentLevel>=LEVELS.length-1) Voice.finish(); else Voice.level();
+  }
   showScreen('result');
 }
 

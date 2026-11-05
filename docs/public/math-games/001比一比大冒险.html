@@ -367,6 +367,7 @@
   </div>
 </div>
 
+<script src="audio/voice.js"></script>
 <script>
 /* ================ 游戏数据 ================ */
 const LEVELS = [
@@ -1269,6 +1270,7 @@ function submitAnswer(){
     state.score += 10;
     state.totalCorrect++;
     fb.innerHTML = '🎉 <span class="text-[#2e7d32]">答对啦！真棒！+10分</span>';
+    if(window.Voice) Voice.right();
     fb.style.background = 'rgba(200,230,201,.9)';
     fb.classList.add('card-pop');
     // 正确反馈动画
@@ -1379,6 +1381,13 @@ function finishLevel(){
   document.getElementById('resultEmoji').textContent = emoji;
   document.getElementById('resultTitle').textContent = title;
   document.getElementById('resultComment').textContent = comment;
+
+  // 语音：本关通过播报，全部通关另有播报
+  if(window.Voice){
+    if(earnedStars>=1){
+      if(state.currentLevel >= LEVELS.length-1) Voice.finish(); else Voice.level();
+    }
+  }
 
   // 下一关按钮
   const nextBtn = document.getElementById('nextLevelBtn');
